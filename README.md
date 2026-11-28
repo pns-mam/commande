@@ -36,6 +36,8 @@ Intervenant [J.-B. Caillau](mailto:jean-baptiste.caillau@univ-cotedazur.fr)
 
 2 EX CC (tous deux coeff. 1)
 
+[Exam CC no. 1 (2026-27), corrigé](exam-cc1/exam-cc1.md)
+
 [Exam CC no. 1 (2025-26)](exam-cc1-old/exam-cc1.md)
 
 [Exam CC no. 2 (2025-26)](exam-cc2-old/exam-cc2.md)
