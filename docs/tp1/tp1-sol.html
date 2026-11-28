@@ -1,179 +1,40 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>TP 1 - Navigation problem (a.k.a. Zermelo-Markov-Dubins)</title>
-<link rel="stylesheet" href="../style.css">
-<style>
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
-code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #7d9029; } /* Attribute */
-code span.bn { color: #40a070; } /* BaseN */
-code span.bu { color: #008000; } /* BuiltIn */
-code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4070a0; } /* Char */
-code span.cn { color: #880000; } /* Constant */
-code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-code span.dt { color: #902000; } /* DataType */
-code span.dv { color: #40a070; } /* DecVal */
-code span.er { color: #ff0000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #40a070; } /* Float */
-code span.fu { color: #06287e; } /* Function */
-code span.im { color: #008000; font-weight: bold; } /* Import */
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-code span.op { color: #666666; } /* Operator */
-code span.ot { color: #007020; } /* Other */
-code span.pp { color: #bc7a00; } /* Preprocessor */
-code span.sc { color: #4070a0; } /* SpecialChar */
-code span.ss { color: #bb6688; } /* SpecialString */
-code span.st { color: #4070a0; } /* String */
-code span.va { color: #19177c; } /* Variable */
-code span.vs { color: #4070a0; } /* VerbatimString */
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-</style>
-<script
-src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-type="text/javascript"></script>
-</head>
-<body>
-<nav><a href="../index.html">← Accueil</a> · <span>Dans ce dossier :</span> <a href="tp1-3arcs-sol.html">tp1-3arcs-sol</a> · <a href="index.html">tp1</a></nav>
-<main>
-<p><img src="../logo-pns.png" alt="PNS" /></p>
-<h2 id="mam5-inum---commande-optimale">MAM5-INUM - Commande
-optimale</h2>
-<h1 id="tp-1---navigation-problem-aka-zermelo-markov-dubins">TP 1 -
-Navigation problem (a.k.a. Zermelo-Markov-Dubins)</h1>
-<h3 id="special-thanks-p-negre--m-sadak-polytech-nice-sophia">Special
-thanks: P. Negre &amp; M. Sadak (Polytech Nice Sophia)</h3>
-<p>One considers a ship in a constant current, <span
-class="math inline">\(0 \leq w \lt 1\)</span>. The angle of the velocity
-(wrt. to the water) is controlled, leading to the following
-dynamics:</p>
-<p><span class="math display">\[ \begin{array}{rcl}
-\dot{x}(t) &amp;=&amp; w+\cos\theta(t),\quad t \in [0,t_f]\\
-\dot{y}(t) &amp;=&amp; \sin\theta(t),\\
-\dot{\theta}(t) &amp;=&amp; u(t).
-\end{array} \]</span></p>
-<p>The turning rate (= curvature of turns) is limited, so <span
-class="math inline">\(|u(t)| \leq 1\)</span>. There boundary conditions
-at <span class="math inline">\(t=0\)</span> and <span
-class="math inline">\(t=t_f\)</span> on the position <span
-class="math inline">\((x,y)\)</span> and on the angle <span
-class="math inline">\(\theta\)</span> of the velocity in the water
-referential. The final time is to be minimised. The problem originates
-from a collaboration with the French company <a
-href="https://www.cgg.com">CGG</a> that is interested in optimal
-maneuvers for very large ships doing marine prospection.</p>
-<p><img src="ship.png" alt="ship" /></p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode julia"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">OptimalControl</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">NLPModelsIpopt</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">Plots</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Parameters</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> <span class="fl">0.8</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> <span class="fl">0</span> </span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>y0 <span class="op">=</span> <span class="fl">0</span> </span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>θ<span class="fl">0</span> <span class="op">=</span> <span class="cn">π</span><span class="op">/</span><span class="fl">7</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>xf <span class="op">=</span> <span class="fl">4</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>yf <span class="op">=</span> <span class="fl">7</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>θf <span class="op">=-</span><span class="cn">π</span><span class="op">/</span><span class="fl">2</span> </span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fl">100</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>ocp <span class="op">=</span> <span class="pp">@def</span> <span class="cf">begin</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    tf <span class="op">∈</span> R, variable</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    t <span class="op">∈</span> [<span class="fl">0</span>, tf], time</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> (x, y, θ) <span class="op">∈</span> R³, state</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    u <span class="op">∈</span> R, control</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">X</span>(<span class="fl">0</span>)  <span class="op">==</span> [x0, y0, θ<span class="fl">0</span>]</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">X</span>(tf) <span class="op">==</span> [xf, yf, θf]</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">-</span><span class="fl">1</span> <span class="op">≤</span> <span class="fu">u</span>(t) <span class="op">≤</span> <span class="fl">1</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">∂</span>(x)(t) <span class="op">==</span> w <span class="op">+</span> <span class="fu">cos</span>(<span class="fu">θ</span>(t))</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">∂</span>(y)(t) <span class="op">==</span> <span class="fu">sin</span>(<span class="fu">θ</span>(t))</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">∂</span>(θ)(t) <span class="op">==</span> <span class="fu">u</span>(t)</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    tf <span class="op">→</span> min</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode julia"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solves for the control and state</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;Solving...&quot;</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fl">200</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> <span class="fu">solve</span>(ocp; disc_method<span class="op">=:</span>euler, grid_size<span class="op">=</span>N) </span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(sol)</span></code></pre></div>
-</main>
-<script>
-// "Copier" button on every code block
-document.querySelectorAll("pre").forEach(function (pre) {
-  var box = pre.parentElement;
-  if (!box.classList.contains("sourceCode")) {
-    box = document.createElement("div");
-    box.className = "codewrap";
-    pre.parentNode.insertBefore(box, pre);
-    box.appendChild(pre);
-  }
-  var btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "copy-btn";
-  btn.textContent = "Copier";
-  btn.addEventListener("click", function () {
-    var text = (pre.querySelector("code") || pre).textContent;
-    var done = function () { btn.textContent = "Copié !"; setTimeout(function () { btn.textContent = "Copier"; }, 1500); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { btn.textContent = "Erreur"; });
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Erreur"; }
-      document.body.removeChild(ta);
-    }
-  });
-  box.appendChild(btn);
-});
-</script>
-<footer>Page générée automatiquement à partir des fichiers Markdown du dépôt (pandoc, MathJax).</footer>
-</body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution) · MAM5/M2-INUM – Commande optimale</title><meta name="title" content="Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution) · MAM5/M2-INUM – Commande optimale"/><meta property="og:title" content="Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution) · MAM5/M2-INUM – Commande optimale"/><meta property="twitter:title" content="Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution) · MAM5/M2-INUM – Commande optimale"/><meta name="description" content="Documentation for MAM5/M2-INUM – Commande optimale."/><meta property="og:description" content="Documentation for MAM5/M2-INUM – Commande optimale."/><meta property="twitter:description" content="Documentation for MAM5/M2-INUM – Commande optimale."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">MAM5/M2-INUM – Commande optimale</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Accueil</a></li><li><span class="tocitem">Cours</span><ul><li><a class="tocitem" href="../cm/cm.html">Plan du cours</a></li></ul></li><li><span class="tocitem">TP 1</span><ul><li><a class="tocitem" href="tp1.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins)</a></li><li><a class="tocitem" href="tp1-3arcs-sol.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution 3arcs)</a></li><li class="is-active"><a class="tocitem" href="tp1-sol.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution)</a><ul class="internal"><li><a class="tocitem" href="#MAM5-INUM-Commande-optimale"><span>MAM5-INUM - Commande optimale</span></a></li><li class="toplevel"><a class="tocitem" href="#TP-1-Navigation-problem-(a.k.a.-Zermelo-Markov-Dubins)"><span>TP 1 - Navigation problem (a.k.a. Zermelo-Markov-Dubins)</span></a></li></ul></li></ul></li><li><span class="tocitem">TP 2</span><ul><li><a class="tocitem" href="../tp2/tp2.html">Tir simple</a></li><li><a class="tocitem" href="../tp2/tp2-sol.html">Tir simple (solution)</a></li></ul></li><li><span class="tocitem">TP 3</span><ul><li><a class="tocitem" href="../tp3/tp3.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins), MPC approach</a></li></ul></li><li><span class="tocitem">Exam CC no. 1 (2026-27)</span><ul><li><a class="tocitem" href="../exam-cc1/exam-cc1.html">Corrigé</a></li></ul></li><li><span class="tocitem">Exam cc no. 1 (2025-26)</span><ul><li><a class="tocitem" href="../exam-cc1-old/exam-cc1.html">Énoncé</a></li></ul></li><li><span class="tocitem">Exam cc no. 2 (2025-26)</span><ul><li><a class="tocitem" href="../exam-cc2-old/exam-cc2.html">Énoncé</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">TP 1</a></li><li class="is-active"><a href="tp1-sol.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution)</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="tp1-sol.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution)</a></li></ul></nav><div class="docs-right"><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><p><img src="../logo-pns.png" alt="PNS"/></p><h2 id="MAM5-INUM-Commande-optimale"><a class="docs-heading-anchor" href="#MAM5-INUM-Commande-optimale">MAM5-INUM - Commande optimale</a><a id="MAM5-INUM-Commande-optimale-1"></a><a class="docs-heading-anchor-permalink" href="#MAM5-INUM-Commande-optimale" title="Permalink"></a></h2><h1 id="TP-1-Navigation-problem-(a.k.a.-Zermelo-Markov-Dubins)"><a class="docs-heading-anchor" href="#TP-1-Navigation-problem-(a.k.a.-Zermelo-Markov-Dubins)">TP 1 - Navigation problem (a.k.a. Zermelo-Markov-Dubins)</a><a id="TP-1-Navigation-problem-(a.k.a.-Zermelo-Markov-Dubins)-1"></a><a class="docs-heading-anchor-permalink" href="#TP-1-Navigation-problem-(a.k.a.-Zermelo-Markov-Dubins)" title="Permalink"></a></h1><h3 id="Special-thanks:-P.-Negre-and-M.-Sadak-(Polytech-Nice-Sophia)"><a class="docs-heading-anchor" href="#Special-thanks:-P.-Negre-and-M.-Sadak-(Polytech-Nice-Sophia)">Special thanks: P. Negre &amp; M. Sadak (Polytech Nice Sophia)</a><a id="Special-thanks:-P.-Negre-and-M.-Sadak-(Polytech-Nice-Sophia)-1"></a><a class="docs-heading-anchor-permalink" href="#Special-thanks:-P.-Negre-and-M.-Sadak-(Polytech-Nice-Sophia)" title="Permalink"></a></h3><p>One considers a ship in a constant current, <span>$0 \leq w \lt 1$</span>. The angle of the velocity (wrt. to the water) is controlled, leading to the following dynamics:</p><p class="math-container">\[\begin{array}{rcl}
+     \dot{x}(t) &amp;=&amp; w+\cos\theta(t),\quad t \in [0,t_f]\\
+     \dot{y}(t) &amp;=&amp; \sin\theta(t),\\
+     \dot{\theta}(t) &amp;=&amp; u(t). 
+   \end{array}\]</p><p>The turning rate (= curvature of turns) is limited, so <span>$|u(t)| \leq 1$</span>. There boundary conditions at <span>$t=0$</span> and <span>$t=t_f$</span> on the position <span>$(x,y)$</span> and on the angle <span>$\theta$</span> of the velocity in the water referential. The final time is to be minimised. The problem originates from a collaboration with the French company <a href="https://www.cgg.com">CGG</a> that is interested in optimal maneuvers for very large ships doing marine prospection.</p><p><img src="ship.png" alt="ship"/></p><pre><code class="language-julia hljs">using OptimalControl
+using NLPModelsIpopt
+using Plots
+
+# Parameters
+w = 0.8
+x0 = 0 
+y0 = 0 
+θ0 = π/7
+xf = 4
+yf = 7
+θf =-π/2 
+N = 100
+
+ocp = @def begin
+    tf ∈ R, variable
+    t ∈ [0, tf], time
+    X = (x, y, θ) ∈ R³, state
+    u ∈ R, control
+
+    X(0)  == [x0, y0, θ0]
+    X(tf) == [xf, yf, θf]
+
+    -1 ≤ u(t) ≤ 1
+
+    ∂(x)(t) == w + cos(θ(t))
+    ∂(y)(t) == sin(θ(t))
+    ∂(θ)(t) == u(t)
+
+    tf → min
+end</code></pre><pre><code class="language-julia hljs"># Solves for the control and state
+println(&quot;Solving...&quot;)
+N = 200
+sol = solve(ocp; disc_method=:euler, grid_size=N) 
+plot(sol)</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="tp1-3arcs-sol.html">« Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution 3arcs)</a><a class="docs-footer-nextpage" href="../tp2/tp2.html">Tir simple »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 18:16">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
