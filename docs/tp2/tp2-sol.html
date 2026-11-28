@@ -1,210 +1,48 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>TP 2 - Tir simple</title>
-<link rel="stylesheet" href="../style.css">
-<style>
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
-code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #7d9029; } /* Attribute */
-code span.bn { color: #40a070; } /* BaseN */
-code span.bu { color: #008000; } /* BuiltIn */
-code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4070a0; } /* Char */
-code span.cn { color: #880000; } /* Constant */
-code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-code span.dt { color: #902000; } /* DataType */
-code span.dv { color: #40a070; } /* DecVal */
-code span.er { color: #ff0000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #40a070; } /* Float */
-code span.fu { color: #06287e; } /* Function */
-code span.im { color: #008000; font-weight: bold; } /* Import */
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-code span.op { color: #666666; } /* Operator */
-code span.ot { color: #007020; } /* Other */
-code span.pp { color: #bc7a00; } /* Preprocessor */
-code span.sc { color: #4070a0; } /* SpecialChar */
-code span.ss { color: #bb6688; } /* SpecialString */
-code span.st { color: #4070a0; } /* String */
-code span.va { color: #19177c; } /* Variable */
-code span.vs { color: #4070a0; } /* VerbatimString */
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-</style>
-<script
-src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-type="text/javascript"></script>
-</head>
-<body>
-<nav><a href="../index.html">← Accueil</a> · <span>Dans ce dossier :</span> <a href="index.html">tp2</a></nav>
-<main>
-<p><img src="../logo-pns.png" alt="PNS" /></p>
-<h2 id="mam5-inum---commande-optimale">MAM5-INUM - Commande
-optimale</h2>
-<h1 id="tp-2---tir-simple"><strong>TP 2 - Tir simple</strong></h1>
-<p>On considère le problème de contrôle optimal suivant :</p>
-<p><span class="math display">\[ \frac{1}{2} \int_0^1
-|u(t)|^2\,\mathrm{d}t \to \min \]</span></p>
-<p>sous les contraintes</p>
-<p><span class="math display">\[ \dot{x}(t) = -x(t)+u(t),\quad u(t) \in
-\mathbf{R},\quad t \in [0,1], \]</span></p>
-<p><span class="math display">\[ x(0)=-1,\quad x(1)=0. \]</span></p>
-<p>Résoudre le problème numériquement à l'aide d'une méthode de tir.</p>
-<h2 id="principe-de-maximum-et-fonction-de-tir">Principe de maximum et
-fonction de tir</h2>
-<p>Pas de contrainte sur le contrôle et pas d'état final libre, donc pas
-de cas anormal à craindre ici : on prend <span
-class="math inline">\(p^0=-1\)</span>. Le pseudo-Hamiltonien est</p>
-<p><span class="math display">\[ H(x,p,u) = p\,(-x+u) - \frac{1}{2}u^2.
-\]</span></p>
-<p>Il est strictement concave en <span class="math inline">\(u\)</span>
-et le maximum est atteint en <span
-class="math inline">\(u(x,p)=p\)</span>. Le Hamiltonien maximisé vaut
-donc</p>
-<p><span class="math display">\[ h(x,p) = \max_{u \in \mathbf{R}}
-H(x,p,u) = \frac{p^2}{2} - p\,x. \]</span></p>
-<p>Les extrémales sont les solutions de <span
-class="math inline">\(\dot{x} = \partial_p h\)</span>, <span
-class="math inline">\(\dot{p} = -\partial_x h\)</span>, avec <span
-class="math inline">\(x(0)=-1\)</span> et <span
-class="math inline">\(p(0)=p_0\)</span> inconnu. La condition finale
-<span class="math inline">\(x(1)=0\)</span> donne l'équation de tir</p>
-<p><span class="math display">\[ S(p_0) = x(1,x_0,p_0) - x_f = 0.
-\]</span></p>
-<p><strong>Vérification analytique.</strong> Ici <span
-class="math inline">\(\dot{p}=p\)</span>, donc <span
-class="math inline">\(p(t)=p_0\mathrm{e}^t\)</span>, puis <span
-class="math inline">\(x(t) = -\mathrm{e}^{-t} + p_0\sinh t\)</span>. La
-condition <span class="math inline">\(x(1)=0\)</span> donne</p>
-<p><span class="math display">\[ p_0 = \frac{2}{\mathrm{e}^2-1} \approx
-0.3130, \qquad u(t)=p_0\mathrm{e}^t, \qquad \text{coût optimal }
-\frac{1}{\mathrm{e}^2-1} \approx 0.1565. \]</span></p>
-<p>La fonction de tir est affine en <span
-class="math inline">\(p_0\)</span> (système linéaire-quadratique) :
-Newton converge en une itération, ce que l'on observe dans la trace du
-solveur.</p>
-<h2 id="code">Code</h2>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode julia"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">OptimalControl</span>, <span class="bu">OrdinaryDiffEq</span>, <span class="bu">NonlinearSolve</span>, <span class="bu">Plots</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> <span class="fl">0.0</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>tf <span class="op">=</span> <span class="fl">1.0</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>x0 <span class="op">=</span> <span class="op">-</span><span class="fl">1.0</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>xf_fixed <span class="op">=</span> <span class="fl">0.0</span> <span class="co"># target</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Maximised Hamiltonian, with u = p: h(x, p) = p * (-x + u) - u^2 / 2</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">h</span>(x, p) <span class="op">=</span> p <span class="op">*</span> (<span class="op">-</span>x <span class="op">+</span> p) <span class="op">-</span> p<span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Makes flow from Hamiltonian</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> <span class="fu">Flow</span>(OptimalControl.<span class="fu">Hamiltonian</span>(h)) <span class="co"># (xf, pf) = f(t0, x0, p0, tf)</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Shooting function: in-place, with the signature (s, p0, parameters) required by NonlinearSolve</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">shoot!</span>(s, p0, parameters)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    xf, pf <span class="op">=</span> <span class="fu">f</span>(t0, x0, p0[<span class="fl">1</span>], tf)</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    s[<span class="fl">1</span>] <span class="op">=</span> xf <span class="op">-</span> xf_fixed</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">end</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Solve</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>p0_guess <span class="op">=</span> <span class="fl">1.0</span> <span class="co"># initial guess</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>prob <span class="op">=</span> <span class="fu">NonlinearProblem</span>(shoot!, [p0_guess])</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>sol_nl <span class="op">=</span> <span class="fu">solve</span>(prob; show_trace<span class="op">=</span><span class="fu">Val</span>(<span class="cn">true</span>))</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>SciMLBase.<span class="fu">successful_retcode</span>(sol_nl) <span class="op">||</span> <span class="fu">error</span>(<span class="st">&quot;NonlinearSolve did not converge&quot;</span>)</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>p0 <span class="op">=</span> sol_nl.u[<span class="fl">1</span>]</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Check against the exact value p0 = 2 / (exp(2) - 1)</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>p0_exact <span class="op">=</span> <span class="fl">2</span> <span class="op">/</span> (<span class="fu">exp</span>(<span class="fl">2</span>) <span class="op">-</span> <span class="fl">1</span>)</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;p0        = &quot;</span>, p0)</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;p0 (exact) = &quot;</span>, p0_exact)</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;|p0 - p0_exact| = &quot;</span>, <span class="fu">abs</span>(p0 <span class="op">-</span> p0_exact))</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Plots</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>guess <span class="op">=</span> <span class="fu">f</span>((t0, tf), x0, p0_guess)</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>fig1 <span class="op">=</span> <span class="fu">plot</span>(guess, xlabel<span class="op">=</span><span class="st">&quot;t&quot;</span>, label<span class="op">=</span>[<span class="st">&quot;x (guess)&quot;</span> <span class="st">&quot;p (guess)&quot;</span>], linestyle<span class="op">=:</span>dash)</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>traj <span class="op">=</span> <span class="fu">f</span>((t0, tf), x0, p0)</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="fu">plot!</span>(fig1, traj, label<span class="op">=</span>[<span class="st">&quot;x (sol)&quot;</span> <span class="st">&quot;p (sol)&quot;</span>], linestyle<span class="op">=:</span>solid)</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="fu">plot!</span>(fig1, [t0, tf], [xf_fixed, xf_fixed], label<span class="op">=</span><span class="st">&quot;target&quot;</span>, colour<span class="op">=:</span>black)</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Cost: u = p, so J = 1/2 * int_0^1 p(t)^2 dt (trapezoidal rule)</span></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>ts <span class="op">=</span> <span class="fu">range</span>(t0, tf, length<span class="op">=</span><span class="fl">1001</span>)</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>ps <span class="op">=</span> [<span class="fu">traj</span>(t)[<span class="fl">2</span>] for t <span class="kw">in</span> ts]</span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>J <span class="op">=</span> (ts[<span class="fl">2</span>] <span class="op">-</span> ts[<span class="fl">1</span>]) <span class="op">*</span> (<span class="fu">sum</span>(abs2, ps) <span class="op">-</span> (ps[<span class="fl">1</span>]<span class="op">^</span><span class="fl">2</span> <span class="op">+</span> ps[<span class="kw">end</span>]<span class="op">^</span><span class="fl">2</span>) <span class="op">/</span> <span class="fl">2</span>) <span class="op">/</span> <span class="fl">2</span></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">&quot;cost J = &quot;</span>, J, <span class="st">&quot; (exact: &quot;</span>, <span class="fl">1</span> <span class="op">/</span> (<span class="fu">exp</span>(<span class="fl">2</span>) <span class="op">-</span> <span class="fl">1</span>), <span class="st">&quot;)&quot;</span>)</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the figure</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">savefig</span>(fig1, <span class="st">&quot;tp2-sol.png&quot;</span>)</span></code></pre></div>
-<p><img src="tp2-sol.png"
-alt="Tir simple : état et état adjoint, initialisation (tirets) et solution" /></p>
-</main>
-<script>
-// "Copier" button on every code block
-document.querySelectorAll("pre").forEach(function (pre) {
-  var box = pre.parentElement;
-  if (!box.classList.contains("sourceCode")) {
-    box = document.createElement("div");
-    box.className = "codewrap";
-    pre.parentNode.insertBefore(box, pre);
-    box.appendChild(pre);
-  }
-  var btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "copy-btn";
-  btn.textContent = "Copier";
-  btn.addEventListener("click", function () {
-    var text = (pre.querySelector("code") || pre).textContent;
-    var done = function () { btn.textContent = "Copié !"; setTimeout(function () { btn.textContent = "Copier"; }, 1500); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { btn.textContent = "Erreur"; });
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Erreur"; }
-      document.body.removeChild(ta);
-    }
-  });
-  box.appendChild(btn);
-});
-</script>
-<footer>Page générée automatiquement à partir des fichiers Markdown du dépôt (pandoc, MathJax).</footer>
-</body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Tir simple (solution) · MAM5/M2-INUM – Commande optimale</title><meta name="title" content="Tir simple (solution) · MAM5/M2-INUM – Commande optimale"/><meta property="og:title" content="Tir simple (solution) · MAM5/M2-INUM – Commande optimale"/><meta property="twitter:title" content="Tir simple (solution) · MAM5/M2-INUM – Commande optimale"/><meta name="description" content="Documentation for MAM5/M2-INUM – Commande optimale."/><meta property="og:description" content="Documentation for MAM5/M2-INUM – Commande optimale."/><meta property="twitter:description" content="Documentation for MAM5/M2-INUM – Commande optimale."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../index.html">MAM5/M2-INUM – Commande optimale</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../index.html">Accueil</a></li><li><span class="tocitem">Cours</span><ul><li><a class="tocitem" href="../cm/cm.html">Plan du cours</a></li></ul></li><li><span class="tocitem">TP 1</span><ul><li><a class="tocitem" href="../tp1/tp1.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins)</a></li><li><a class="tocitem" href="../tp1/tp1-sol.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution)</a></li><li><a class="tocitem" href="../tp1/tp1-3arcs-sol.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins) (solution 3arcs)</a></li></ul></li><li><span class="tocitem">TP 2</span><ul><li><a class="tocitem" href="tp2.html">Tir simple</a></li><li class="is-active"><a class="tocitem" href="tp2-sol.html">Tir simple (solution)</a><ul class="internal"><li><a class="tocitem" href="#MAM5-INUM-Commande-optimale"><span>MAM5-INUM - Commande optimale</span></a></li><li class="toplevel"><a class="tocitem" href="#**TP-2-Tir-simple**"><span><strong>TP 2 - Tir simple</strong></span></a></li><li><a class="tocitem" href="#Principe-de-maximum-et-fonction-de-tir"><span>Principe de maximum et fonction de tir</span></a></li><li><a class="tocitem" href="#Code"><span>Code</span></a></li></ul></li></ul></li><li><span class="tocitem">TP 3</span><ul><li><a class="tocitem" href="../tp3/tp3.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins), MPC approach</a></li></ul></li><li><span class="tocitem">Exam CC no. 1 (2026-27)</span><ul><li><a class="tocitem" href="../exam-cc1/exam-cc1.html">Corrigé</a></li></ul></li><li><span class="tocitem">Exam cc no. 1 (2025-26)</span><ul><li><a class="tocitem" href="../exam-cc1-old/exam-cc1.html">Énoncé</a></li></ul></li><li><span class="tocitem">Exam cc no. 2 (2025-26)</span><ul><li><a class="tocitem" href="../exam-cc2-old/exam-cc2.html">Énoncé</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">TP 2</a></li><li class="is-active"><a href="tp2-sol.html">Tir simple (solution)</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href="tp2-sol.html">Tir simple (solution)</a></li></ul></nav><div class="docs-right"><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><p><img src="../logo-pns.png" alt="PNS"/></p><h2 id="MAM5-INUM-Commande-optimale"><a class="docs-heading-anchor" href="#MAM5-INUM-Commande-optimale">MAM5-INUM - Commande optimale</a><a id="MAM5-INUM-Commande-optimale-1"></a><a class="docs-heading-anchor-permalink" href="#MAM5-INUM-Commande-optimale" title="Permalink"></a></h2><h1 id="**TP-2-Tir-simple**"><a class="docs-heading-anchor" href="#**TP-2-Tir-simple**"><strong>TP 2 - Tir simple</strong></a><a id="**TP-2-Tir-simple**-1"></a><a class="docs-heading-anchor-permalink" href="#**TP-2-Tir-simple**" title="Permalink"></a></h1><p>On considère le problème de contrôle optimal suivant :</p><p class="math-container">\[\frac{1}{2} \int_0^1 |u(t)|^2\,\mathrm{d}t \to \min\]</p><p>sous les contraintes</p><p class="math-container">\[\dot{x}(t) = -x(t)+u(t),\quad u(t) \in \mathbf{R},\quad t \in [0,1],\]</p><p class="math-container">\[x(0)=-1,\quad x(1)=0.\]</p><p>Résoudre le problème numériquement à l&#39;aide d&#39;une méthode de tir.</p><h2 id="Principe-de-maximum-et-fonction-de-tir"><a class="docs-heading-anchor" href="#Principe-de-maximum-et-fonction-de-tir">Principe de maximum et fonction de tir</a><a id="Principe-de-maximum-et-fonction-de-tir-1"></a><a class="docs-heading-anchor-permalink" href="#Principe-de-maximum-et-fonction-de-tir" title="Permalink"></a></h2><p>Pas de contrainte sur le contrôle et pas d&#39;état final libre, donc pas de cas anormal à craindre ici : on prend <span>$p^0=-1$</span>. Le pseudo-Hamiltonien est</p><p class="math-container">\[H(x,p,u) = p\,(-x+u) - \frac{1}{2}u^2.\]</p><p>Il est strictement concave en <span>$u$</span> et le maximum est atteint en <span>$u(x,p)=p$</span>. Le Hamiltonien maximisé vaut donc</p><p class="math-container">\[h(x,p) = \max_{u \in \mathbf{R}} H(x,p,u) = \frac{p^2}{2} - p\,x.\]</p><p>Les extrémales sont les solutions de <span>$\dot{x} = \partial_p h$</span>, <span>$\dot{p} = -\partial_x h$</span>, avec <span>$x(0)=-1$</span> et <span>$p(0)=p_0$</span> inconnu. La condition finale <span>$x(1)=0$</span> donne l&#39;équation de tir</p><p class="math-container">\[S(p_0) = x(1,x_0,p_0) - x_f = 0.\]</p><p><strong>Vérification analytique.</strong> Ici <span>$\dot{p}=p$</span>, donc <span>$p(t)=p_0\mathrm{e}^t$</span>, puis <span>$x(t) = -\mathrm{e}^{-t} + p_0\sinh t$</span>. La condition <span>$x(1)=0$</span> donne</p><p class="math-container">\[p_0 = \frac{2}{\mathrm{e}^2-1} \approx 0.3130, \qquad u(t)=p_0\mathrm{e}^t, \qquad \text{coût optimal } \frac{1}{\mathrm{e}^2-1} \approx 0.1565.\]</p><p>La fonction de tir est affine en <span>$p_0$</span> (système linéaire-quadratique) : Newton converge en une itération, ce que l&#39;on observe dans la trace du solveur.</p><h2 id="Code"><a class="docs-heading-anchor" href="#Code">Code</a><a id="Code-1"></a><a class="docs-heading-anchor-permalink" href="#Code" title="Permalink"></a></h2><pre><code class="language-julia hljs">using OptimalControl, OrdinaryDiffEq, NonlinearSolve, Plots
+
+t0 = 0.0
+tf = 1.0
+x0 = -1.0
+xf_fixed = 0.0 # target
+
+# Maximised Hamiltonian, with u = p: h(x, p) = p * (-x + u) - u^2 / 2
+h(x, p) = p * (-x + p) - p^2 / 2
+
+# Makes flow from Hamiltonian
+f = Flow(OptimalControl.Hamiltonian(h)) # (xf, pf) = f(t0, x0, p0, tf)
+
+# Shooting function: in-place, with the signature (s, p0, parameters) required by NonlinearSolve
+function shoot!(s, p0, parameters)
+    xf, pf = f(t0, x0, p0[1], tf)
+    s[1] = xf - xf_fixed
+end
+
+# Solve
+p0_guess = 1.0 # initial guess
+prob = NonlinearProblem(shoot!, [p0_guess])
+sol_nl = solve(prob; show_trace=Val(true))
+SciMLBase.successful_retcode(sol_nl) || error(&quot;NonlinearSolve did not converge&quot;)
+p0 = sol_nl.u[1]
+
+# Check against the exact value p0 = 2 / (exp(2) - 1)
+p0_exact = 2 / (exp(2) - 1)
+println(&quot;p0        = &quot;, p0)
+println(&quot;p0 (exact) = &quot;, p0_exact)
+println(&quot;|p0 - p0_exact| = &quot;, abs(p0 - p0_exact))
+
+# Plots
+guess = f((t0, tf), x0, p0_guess)
+fig1 = plot(guess, xlabel=&quot;t&quot;, label=[&quot;x (guess)&quot; &quot;p (guess)&quot;], linestyle=:dash)
+traj = f((t0, tf), x0, p0)
+plot!(fig1, traj, label=[&quot;x (sol)&quot; &quot;p (sol)&quot;], linestyle=:solid)
+plot!(fig1, [t0, tf], [xf_fixed, xf_fixed], label=&quot;target&quot;, colour=:black)
+
+# Cost: u = p, so J = 1/2 * int_0^1 p(t)^2 dt (trapezoidal rule)
+ts = range(t0, tf, length=1001)
+ps = [traj(t)[2] for t in ts]
+J = (ts[2] - ts[1]) * (sum(abs2, ps) - (ps[1]^2 + ps[end]^2) / 2) / 2
+println(&quot;cost J = &quot;, J, &quot; (exact: &quot;, 1 / (exp(2) - 1), &quot;)&quot;)
+
+# Save the figure
+savefig(fig1, &quot;tp2-sol.png&quot;)</code></pre><p><img src="tp2-sol.png" alt="Tir simple : état et état adjoint, initialisation (tirets) et solution"/></p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="tp2.html">« Tir simple</a><a class="docs-footer-nextpage" href="../tp3/tp3.html">Navigation problem (a.k.a. Zermelo-Markov-Dubins), MPC approach »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 18:17">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
