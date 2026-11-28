@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Commande optimale – 2026-27 – Exam CC no. 1 : corrigé</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+<script
+src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+type="text/javascript"></script>
+</head>
+<body>
+<nav><a href="../index.html">← Accueil</a></nav>
+<main>
+<p><img src="../logo-pns.png" alt="PNS" /></p>
+<h2 id="mam5--m2-inum">MAM5 / M2 INUM</h2>
+<h1 id="commande-optimale"><strong>Commande optimale</strong></h1>
+<h1 id="2026-27"><strong>2026-27</strong></h1>
+<h1 id="exam-cc-no-1--corrigé"><strong>Exam CC no. 1 :
+corrigé</strong></h1>
+<p><strong>Durée 2H00. Pas de documents autorisés. Tous les exercices
+sont indépendants. Le barème prévisionnel est indiqué pour chaque
+exercice.</strong></p>
+<h2 id="exercice-1-6-points">Exercice 1 (6 points)</h2>
+<p>On considère le problème à temps final <span
+class="math inline">\(t_f &gt; 0\)</span> fixé</p>
+<p><span class="math display">\[ \int_0^{t_f}
+(x_1^2(t)+2u_1^2(t)+u_2^2(t))\,\mathrm{d}t \to \min \]</span></p>
+<p>pour la dynamique</p>
+<p><span class="math display">\[ \dot{x}_1(t) = x_2(t)+u_1(t),\quad
+\dot{x}_2(t) = -x_1(t)+u_2(t),\quad t \in [0,t_f], \]</span></p>
+<p>où <span class="math inline">\(x(t)\)</span> et <span
+class="math inline">\(u(t)\)</span> sont dans <span
+class="math inline">\(\mathbf{R}^2\)</span>, où <span
+class="math inline">\(x(0)=x_0\)</span> est fixé, et où la condition
+terminale est</p>
+<p><span class="math display">\[ x_1(t_f) - x_2(t_f) = 1. \]</span></p>
+<h3 id="11">1.1</h3>
+<p>Donner le hamiltonien du problème, en fonction de l'état <span
+class="math inline">\(x\)</span>, du contrôle <span
+class="math inline">\(u\)</span>, de l'adjoint <span
+class="math inline">\(p\)</span> et du scalaire <span
+class="math inline">\(p^0\)</span>.</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(H(x,p,u) =
+p^0(x_1^2+2u_1^2+u_2^2)+p_1(x_2+u_1)+p_2(-x_1+u_2)\)</span></p>
+<h3 id="12">1.2</h3>
+<p>Supposer, par l'absurde que <span class="math inline">\(p^0 =
+0\)</span>, et montrer qu'alors <span class="math inline">\(p\)</span>
+doit être identiquement nul. Conclure.</p>
+<p><strong>Réponse.</strong> Si <span class="math inline">\(p^0 =
+0\)</span>, le hamiltonien <span class="math inline">\(H =
+p_1(x_2+u_1)+p_2(-x_1+u_2)\)</span> est affine en <span
+class="math inline">\(u\)</span> et doit être maximisé <em>sans
+contrainte</em> sur <span class="math inline">\(u \in
+\mathbf{R}^2\)</span>, ce qui impose <span class="math inline">\(p_1 =
+p_2 = 0\)</span> presque partout (donc partout, par continuité de <span
+class="math inline">\(p\)</span>). Le couple <span
+class="math inline">\((p,p^0)\)</span> serait alors nul, ce qui est
+impossible. On a donc <span class="math inline">\(p^0 \neq 0\)</span>
+(cas normal) et, comme <span class="math inline">\(p^0 \leq 0\)</span>,
+on peut normaliser <span class="math inline">\(p^0 = -1/2\)</span>.</p>
+<h3 id="13">1.3</h3>
+<p>On pose <span class="math inline">\(p^0 =-1/2\)</span> pour la suite.
+Déterminer le système adjoint.</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(\dot{p}_1 =
+-\dfrac{\partial H}{\partial x_1} = x_1 + p_2\)</span>, <span
+class="math inline">\(\quad \dot{p}_2 = -\dfrac{\partial H}{\partial
+x_2} = -p_1\)</span></p>
+<h3 id="14">1.4</h3>
+<p>Écrire les conditions de transversalité.</p>
+<p><strong>Réponse.</strong> L'état initial et le temps final sont
+fixés, donc aucune condition sur <span
+class="math inline">\(p(0)\)</span>. La condition terminale s'écrit
+<span class="math inline">\(g(x(t_f)) = 0\)</span> avec <span
+class="math inline">\(g(x) = x_1 - x_2 - 1\)</span>, d'où <span
+class="math inline">\(p(t_f) = \lambda\,(1,-1)\)</span> avec <span
+class="math inline">\(\lambda \in \mathbf{R}\)</span>, soit <span
+class="math inline">\(p_1(t_f) + p_2(t_f) = 0\)</span>.</p>
+<h3 id="15">1.5</h3>
+<p>Déterminer le contrôle en fonction de l'état et de l'état adjoint à
+l'aide de la condition de maximisation.</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(H\)</span> est
+strictement concave en <span class="math inline">\(u\)</span> (car <span
+class="math inline">\(p^0 &lt; 0\)</span>), et <span
+class="math inline">\(\dfrac{\partial H}{\partial u_1} = -2u_1 + p_1 =
+0\)</span>, <span class="math inline">\(\dfrac{\partial H}{\partial u_2}
+= -u_2 + p_2 = 0\)</span>, d'où <span class="math inline">\(u(t) =
+(p_1(t)/2,\,p_2(t))\)</span>.</p>
+<h2 id="exercice-2-10-points">Exercice 2 (10 points)</h2>
+<p>On considère le problème de navigation en temps minimal</p>
+<p><span class="math display">\[ \dot{x}(t)=w+\cos\theta(t),\quad
+\dot{y}(t)=\sin\theta(t),\quad
+\dot{\theta}(t)=u(t),\quad t \in [0,t_f], \]</span></p>
+<p>où le vecteur position <span
+class="math inline">\((x(t),y(t))\)</span> appartient à <span
+class="math inline">\(\mathbf{R}^2\)</span>, l'argument de la vitesse
+<span class="math inline">\(\theta(t)\)</span> à <span
+class="math inline">\(\mathbf{R}\)</span>, et où <span
+class="math inline">\(w \in \mathbf{R}\)</span> est une constante fixée.
+On ajoute la contrainte <span class="math inline">\(|u(t)| \leq
+1\)</span> ainsi que des conditions aux limites</p>
+<p><span class="math display">\[(x(0),y(0),\theta(0)) =
+(x_0,y_0,\theta_0),\quad
+(x(t_f),y(t_f),\theta(t_f)) = (x_f,y_f,\theta_f). \]</span></p>
+<h3 id="21">2.1</h3>
+<p>Montrer que si <span class="math inline">\(|w| \geq 1\)</span>, le
+problème n'admet pas nécessairement de solution.</p>
+<p><strong>Réponse.</strong> Prenons par exemple <span
+class="math inline">\(w=1\)</span>, <span
+class="math inline">\(x_0=0\)</span> et <span
+class="math inline">\(x_f=-1\)</span> : comme <span
+class="math inline">\(\dot{x}(t) = 1 + \cos\theta(t) \geq 0\)</span>, on
+ne pourra pas atteindre <span class="math inline">\(x_f\)</span> et
+l'ensemble des contraintes est vide.</p>
+<h3 id="22">2.2</h3>
+<p>On suppose désormais <span class="math inline">\(w \in
+[0,1[\)</span>, et on note <span
+class="math inline">\(p=(p_x,p_y,p_\theta)\)</span> l'état adjoint.
+Écrire le hamiltonien du problème en fonction de l'état, du contrôle, de
+<span class="math inline">\(p\)</span> et de <span
+class="math inline">\(p^0\)</span>.</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(H = p^0 + p_x(w
++ \cos\theta) + p_y\sin\theta + p_\theta u\)</span></p>
+<h3 id="23">2.3</h3>
+<p>Écrire le système différentiel vérifié par l'état adjoint et montrer
+que <span class="math inline">\(p_x\)</span> et <span
+class="math inline">\(p_y\)</span> sont constants.</p>
+<p><strong>Réponse.</strong></p>
+<p><span class="math display">\[ \dot{p}_x(t) = 0,\quad \dot{p}_y(t) =
+0,\quad \dot{p}_\theta(t) = p_x(t)\sin\theta(t) - p_y(t)\cos\theta(t),
+\]</span></p>
+<p>d'où la constance de <span class="math inline">\(p_x\)</span> et
+<span class="math inline">\(p_y\)</span>.</p>
+<h3 id="24">2.4</h3>
+<p>Appliquer la condition de maximisation pour déterminer les contrôles
+optimaux.</p>
+<p><strong>Réponse.</strong> On a presque partout <span
+class="math inline">\(u(t) = \text{sgn}(p_\theta(t))\)</span> si <span
+class="math inline">\(p_\theta(t) \neq 0\)</span>.</p>
+<h3 id="25">2.5</h3>
+<p>En déduire que, le long d'une extrémale optimale, on a</p>
+<p><span class="math display">\[ 0 = p^0 + p_x w + p_x\cos\theta(t) +
+p_y\sin\theta(t) + |p_\theta(t)|,\quad t \in [0,t_f]. \]</span></p>
+<p><strong>Réponse.</strong> Comme on est en temps minimal avec temps
+final libre, <span class="math inline">\(H=0\)</span> le long d'une
+extrémale et, par maximisation, <span
+class="math inline">\(p_\theta(t)u(t) = |p_\theta(t)|\)</span>.</p>
+<h3 id="26">2.6</h3>
+<p>On suppose désormais <span class="math inline">\((p_x,p_y) \neq
+(0,0)\)</span> et on pose <span
+class="math inline">\((p_x,p_y)=(\cos\psi,\sin\psi)\)</span>. Montrer
+que</p>
+<p><span class="math display">\[ |p_\theta(t)|-\gamma
+=-\cos(\theta(t)-\psi),\quad \dot{p}_\theta(t) = \sin(\theta(t)-\psi),
+\]</span></p>
+<p>où <span class="math inline">\(\gamma\)</span> est une constante que
+l'on précisera.</p>
+<p><strong>Réponse.</strong> Avec <span
+class="math inline">\((p_x,p_y)=(\cos\psi,\sin\psi)\)</span>, on a <span
+class="math inline">\(p_x\cos\theta + p_y\sin\theta =
+\cos(\theta-\psi)\)</span> et <span class="math inline">\(p_x\sin\theta
+- p_y\cos\theta = \sin(\theta-\psi)\)</span>. Le résultat découle de 2.3
+et 2.5 avec <span class="math inline">\(\gamma = -p^0 - p_x w = -p^0 -
+w\cos\psi\)</span>.</p>
+<h3 id="27">2.7</h3>
+<p>En déduire que <span
+class="math inline">\((p_\theta(t),\dot{p}_\theta(t))\)</span>
+appartient à un ensemble que l'on dessinera pour <span
+class="math inline">\(\gamma &gt; 1\)</span>.</p>
+<p><strong>Réponse.</strong> On a <span
+class="math inline">\((|p_\theta|-\gamma)^2 + \dot{p}_\theta^2 =
+1\)</span>. Il s'agit de la réunion de deux cercles (éventuellement
+tronqués selon la position des centres) de rayon <span
+class="math inline">\(1\)</span> et de centres <span
+class="math inline">\(\pm \gamma\)</span> (le cercle de centre <span
+class="math inline">\(+\gamma\)</span> pour <span
+class="math inline">\(p_\theta \geq 0\)</span>, celui de centre <span
+class="math inline">\(-\gamma\)</span> pour <span
+class="math inline">\(p_\theta \leq 0\)</span>). Quand <span
+class="math inline">\(\gamma &gt; 1\)</span>, les deux cercles sont
+disjoints, chacun dans un demi-plan.</p>
+<p><img src="2cercles.png" alt="Fig1" /></p>
+<h3 id="28">2.8</h3>
+<p>Dans le cas <span class="math inline">\(\gamma &gt; 1\)</span>,
+montrer que le contrôle est constant, égal à <span
+class="math inline">\(\pm 1\)</span>.</p>
+<p><strong>Réponse.</strong> Les deux cercles étant disjoints, et <span
+class="math inline">\((p_\theta,\dot{p}_\theta)\)</span> étant continu
+(au vu de l'équation différentielle vérifiée par <span
+class="math inline">\(p_\theta\)</span>), on est soit sur le cercle dans
+<span class="math inline">\(p_\theta &lt; 0\)</span> (auquel cas <span
+class="math inline">\(u = -1\)</span>), soit sur le cercle dans <span
+class="math inline">\(p_\theta &gt; 0\)</span> (auquel cas <span
+class="math inline">\(u = 1\)</span>).</p>
+<h3 id="29">2.9</h3>
+<p>Dans le cas où le contrôle est constant égal à <span
+class="math inline">\(+1\)</span>, donner l'expression de <span
+class="math inline">\(x(t)\)</span>, <span
+class="math inline">\(y(t)\)</span> et <span
+class="math inline">\(\theta(t)\)</span>.</p>
+<p><strong>Réponse.</strong> <span class="math inline">\(\theta(t) =
+\theta_0 + t\)</span>, <span class="math inline">\(x(t) = x_0 + wt +
+\sin\theta(t) - \sin\theta_0\)</span>, <span class="math inline">\(y(t)
+= y_0 - \cos\theta(t) + \cos\theta_0\)</span></p>
+<h2 id="exercice-3-4-points">Exercice 3 (4 points)</h2>
+<p>On considère la portion de code suivant, extrait de l'application
+d'une méthode directe au problème de navigation de l'exercice 2. Les
+inconnues sont les matrices <code>x</code>, <code>y</code>,
+<code>θ</code> de taille <span class="math inline">\(3 \times P\)</span>
+et les vecteurs <code>τ</code> et <code>u</code> de taille <span
+class="math inline">\(3\)</span> ; <code>w</code>, <code>x0</code>,
+<code>y0</code>, <code>θ0</code>, <code>xf</code>, <code>yf</code>,
+<code>θf</code> et <code>Δt</code> sont des données.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode julia"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Objective</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">@objective</span>(sys, Min, τ[<span class="fl">1</span>]<span class="op">+</span>τ[<span class="fl">2</span>]<span class="op">+</span>τ[<span class="fl">3</span>])</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Constraints </span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="pp">@constraints</span>(sys, <span class="cf">begin</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    x[<span class="fl">1</span>, <span class="fl">1</span>] <span class="op">==</span> x0</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    y[<span class="fl">1</span>, <span class="fl">1</span>] <span class="op">==</span> y0</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    θ[<span class="fl">1</span>, <span class="fl">1</span>] <span class="op">==</span> θ<span class="fl">0</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    x[<span class="fl">2</span>, <span class="fl">1</span>] <span class="op">==</span> x[<span class="fl">1</span>, P]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    y[<span class="fl">2</span>, <span class="fl">1</span>] <span class="op">==</span> y[<span class="fl">1</span>, P]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    θ[<span class="fl">2</span>, <span class="fl">1</span>] <span class="op">==</span> θ[<span class="fl">1</span>, P]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    x[<span class="fl">3</span>, <span class="fl">1</span>] <span class="op">==</span> x[<span class="fl">2</span>, P]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    y[<span class="fl">3</span>, <span class="fl">1</span>] <span class="op">==</span> y[<span class="fl">2</span>, P]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    θ[<span class="fl">3</span>, <span class="fl">1</span>] <span class="op">==</span> θ[<span class="fl">2</span>, P]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    x[<span class="fl">3</span>, P] <span class="op">==</span> xf</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    y[<span class="fl">3</span>, P] <span class="op">==</span> yf</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    θ[<span class="fl">3</span>, P] <span class="op">==</span> θf</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Dynamics: Crank-Nicolson scheme</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j <span class="kw">in</span> <span class="fl">1</span> <span class="op">:</span> P<span class="op">-</span><span class="fl">1</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="pp">@NLconstraints</span>(sys, <span class="cf">begin</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>        <span class="co"># x&#39; = w + cos(theta)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        x[<span class="fl">1</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> x[<span class="fl">1</span>, j] <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> τ[<span class="fl">1</span>]<span class="op">*</span>Δt <span class="op">*</span> ( w <span class="op">+</span> <span class="fu">cos</span>(θ[<span class="fl">1</span>, j]) <span class="op">+</span> w <span class="op">+</span> <span class="fu">cos</span>(θ[<span class="fl">1</span>, j<span class="op">+</span><span class="fl">1</span>]) )</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        x[<span class="fl">2</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> x[<span class="fl">2</span>, j] <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> τ[<span class="fl">2</span>]<span class="op">*</span>Δt <span class="op">*</span> ( w <span class="op">+</span> <span class="fu">cos</span>(θ[<span class="fl">2</span>, j]) <span class="op">+</span> w <span class="op">+</span> <span class="fu">cos</span>(θ[<span class="fl">2</span>, j<span class="op">+</span><span class="fl">1</span>]) )</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        x[<span class="fl">3</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> x[<span class="fl">3</span>, j] <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> τ[<span class="fl">3</span>]<span class="op">*</span>Δt <span class="op">*</span> ( w <span class="op">+</span> <span class="fu">cos</span>(θ[<span class="fl">3</span>, j]) <span class="op">+</span> w <span class="op">+</span> <span class="fu">cos</span>(θ[<span class="fl">3</span>, j<span class="op">+</span><span class="fl">1</span>]) )</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="co"># y&#39; = sin(theta) </span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        y[<span class="fl">1</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> y[<span class="fl">1</span>, j] <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> τ[<span class="fl">1</span>]<span class="op">*</span>Δt <span class="op">*</span> ( <span class="fu">sin</span>(θ[<span class="fl">1</span>, j]) <span class="op">+</span> <span class="fu">sin</span>(θ[<span class="fl">1</span>, j<span class="op">+</span><span class="fl">1</span>]) )</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        y[<span class="fl">2</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> y[<span class="fl">2</span>, j] <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> τ[<span class="fl">2</span>]<span class="op">*</span>Δt <span class="op">*</span> ( <span class="fu">sin</span>(θ[<span class="fl">2</span>, j]) <span class="op">+</span> <span class="fu">sin</span>(θ[<span class="fl">2</span>, j<span class="op">+</span><span class="fl">1</span>]) )</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        y[<span class="fl">3</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> y[<span class="fl">3</span>, j] <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> τ[<span class="fl">3</span>]<span class="op">*</span>Δt <span class="op">*</span> ( <span class="fu">sin</span>(θ[<span class="fl">3</span>, j]) <span class="op">+</span> <span class="fu">sin</span>(θ[<span class="fl">3</span>, j<span class="op">+</span><span class="fl">1</span>]) )</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        <span class="co"># theta&#39; = u</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        θ[<span class="fl">1</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> θ[<span class="fl">1</span>, j] <span class="op">+</span>       τ[<span class="fl">1</span>]<span class="op">*</span>Δt <span class="op">*</span> u[<span class="fl">1</span>]</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>        θ[<span class="fl">2</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> θ[<span class="fl">2</span>, j] <span class="op">+</span>       τ[<span class="fl">2</span>]<span class="op">*</span>Δt <span class="op">*</span> u[<span class="fl">2</span>]</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>        θ[<span class="fl">3</span>, j<span class="op">+</span><span class="fl">1</span>] <span class="op">==</span> θ[<span class="fl">3</span>, j] <span class="op">+</span>       τ[<span class="fl">3</span>]<span class="op">*</span>Δt <span class="op">*</span> u[<span class="fl">3</span>]</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<h3 id="31">3.1</h3>
+<p>Que représentent les variables <code>τ[i]</code> ? Expliquer
+l'expression de la fonction coût, puis donner, en fonction de
+<code>τ[i]</code>, <code>Δt</code> et <code>P</code>, le pas de temps
+effectivement utilisé par le schéma sur l'arc <span
+class="math inline">\(i\)</span>.</p>
+<p><strong>Réponse.</strong> <code>τ[i]</code> est la durée de l'arc
+<span class="math inline">\(i\)</span> : chaque arc est ramené au temps
+normalisé <span class="math inline">\([0,1]\)</span>, discrétisé en
+<span class="math inline">\(P\)</span> points, soit <span
+class="math inline">\(P-1\)</span> pas de longueur
+<code>Δt = 1/(P-1)</code>. Le temps final est la somme des durées des
+trois arcs, d'où le coût <code>τ[1]+τ[2]+τ[3]</code> (problème en temps
+minimal). Le pas de temps réel sur l'arc <span
+class="math inline">\(i\)</span> est
+<code>τ[i]*Δt = τ[i]/(P-1)</code>.</p>
+<h3 id="32">3.2</h3>
+<p>Pourquoi le contrôle <code>u[i]</code> ne dépend-il que de l'arc
+<span class="math inline">\(i\)</span> et non du point de discrétisation
+<code>j</code> ? Quelle propriété des solutions du problème de
+l'exercice 2 justifie ce choix ? En déduire pourquoi, sur les équations
+en <code>θ</code>, le schéma de Crank-Nicolson s'écrit sans le facteur
+<span class="math inline">\(0.5\)</span> ni la somme de deux termes.</p>
+<p><strong>Réponse.</strong> D'après l'exercice 2, le contrôle optimal
+est bang-bang, <span class="math inline">\(u =
+\text{sgn}(p_\theta)\)</span> (constant égal à <span
+class="math inline">\(\pm 1\)</span> si <span
+class="math inline">\(\gamma &gt; 1\)</span>, cf. 2.8), avec des
+commutations en nombre fini : sur chaque arc entre deux commutations, il
+est constant, d'où <code>u[i]</code> indépendant de <code>j</code>. Les
+jonctions entre arcs sont les instants de commutation. Comme <span
+class="math inline">\(u\)</span> est constant sur l'arc, la formule de
+Crank-Nicolson donne <span class="math inline">\(0.5\,\tau\Delta
+t\,(u+u) = \tau\Delta t\,u\)</span>, d'où l'écriture sans le facteur
+<span class="math inline">\(0.5\)</span> ni la somme : le schéma est
+exact pour <span class="math inline">\(\theta&#39; = u\)</span>.</p>
+<h3 id="33">3.3</h3>
+<p>Compter les inconnues scalaires et les contraintes d'égalité du
+problème d'optimisation (en fonction de <code>P</code>). Combien
+reste-t-il de degrés de liberté ?</p>
+<p><strong>Réponse.</strong> Inconnues : <code>x</code>, <code>y</code>,
+<code>θ</code> comptent <span class="math inline">\(3P\)</span>
+scalaires chacune, <code>τ</code> et <code>u</code> en comptent <span
+class="math inline">\(3\)</span> chacune, soit <span
+class="math inline">\(9P+6\)</span> inconnues. Contraintes d'égalité :
+<span class="math inline">\(3\)</span> conditions initiales, <span
+class="math inline">\(2\times 3 = 6\)</span> conditions de jonction,
+<span class="math inline">\(3\)</span> conditions finales, soit <span
+class="math inline">\(12\)</span>, et <span
+class="math inline">\(3\times 3\times(P-1) = 9P-9\)</span> équations de
+dynamique, soit <span class="math inline">\(9P+3\)</span> contraintes au
+total. Il reste <span class="math inline">\((9P+6)-(9P+3) = 3\)</span>
+degrés de liberté, sur lesquels on minimise <code>τ[1]+τ[2]+τ[3]</code>
+(avec les bornes sur <code>u</code>).</p>
+<h3 id="34">3.4</h3>
+<p>Comment modifier ce code si l'angle final <span
+class="math inline">\(\theta_f\)</span> n'est plus imposé (les autres
+conditions aux limites restant inchangées) ? Quelle condition de
+transversalité sur <span class="math inline">\(p_\theta\)</span> cela
+traduit-il pour le problème continu ?</p>
+<p><strong>Réponse.</strong> On supprime la ligne
+<code>θ[3, P] == θf</code> (et <code>θf</code> n'est plus une donnée) ;
+il reste alors <span class="math inline">\(4\)</span> degrés de liberté.
+Pour le problème continu, la composante <span
+class="math inline">\(\theta\)</span> de l'état final étant libre, la
+transversalité donne <span class="math inline">\(p_\theta(t_f) =
+0\)</span>.</p>
+</main>
+<script>
+// "Copier" button on every code block
+document.querySelectorAll("pre").forEach(function (pre) {
+  var box = pre.parentElement;
+  if (!box.classList.contains("sourceCode")) {
+    box = document.createElement("div");
+    box.className = "codewrap";
+    pre.parentNode.insertBefore(box, pre);
+    box.appendChild(pre);
+  }
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "copy-btn";
+  btn.textContent = "Copier";
+  btn.addEventListener("click", function () {
+    var text = (pre.querySelector("code") || pre).textContent;
+    var done = function () { btn.textContent = "Copié !"; setTimeout(function () { btn.textContent = "Copier"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { btn.textContent = "Erreur"; });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { btn.textContent = "Erreur"; }
+      document.body.removeChild(ta);
+    }
+  });
+  box.appendChild(btn);
+});
+</script>
+<footer>Page générée automatiquement à partir des fichiers Markdown du dépôt (pandoc, MathJax).</footer>
+</body>
+</html>
