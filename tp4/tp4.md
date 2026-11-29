@@ -19,7 +19,7 @@
 
 *Apprentissage par renforcement pour le jeu de go sur de petits damiers ($n\times n$).*
 
-On apprend à jouer au go sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs $Q$ sur le damier 3×3 (exercice 1), un réseau de neurones pour $Q$ sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
+On apprend à jouer au go (du japonais *igo*, 囲碁, lui-même issu du chinois 围棋, *wéiqí*, « jeu de plateau d'encerclement » ; en coréen, *baduk*, 바둑 [10]) sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs $Q$ sur le damier 3×3 (exercice 1), un réseau de neurones pour $Q$ sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
 
 ## Organisation
 
@@ -68,13 +68,9 @@ La fonction `experiment(g, () -> NNQ(g); N = ..., K = ..., M = ...)` fait ce que
 
 Un agent est un sous-type de `Learner` qui définit `greedy(L, g, s, rng)` (son meilleur coup dans l'état `s`) et, pour un agent de type Q-learning, `observe!(L, g, s, a, r, done, s2, sgn)` (apprendre d'une transition) ; l'exercice 3 définit sa propre boucle `episode!`.
 
-## Origine du go et vocabulaire
+## Origine du go
 
-Le go est né en Chine il y a plus de 2 000 ans ; selon la légende, l'empereur Yao l'aurait conçu pour son fils. Il atteint la Corée vers le Ve siècle et le Japon au VIIe, et ne se répand en Occident qu'à la fin du XIXe siècle [9]. Les mots que l'on emploie sont le plus souvent japonais, d'origine chinoise :
-
-- **go** : abréviation du japonais *igo* (囲碁), lui-même issu du chinois 围棋 (*wéiqí*), « jeu de plateau d'encerclement » ; en coréen, *baduk* (바둑) [10] ;
-- **ko** : 劫 (*kō* en japonais, *jié* en chinois), du sanskrit *kalpa*, un éon, une durée immense ; en go, la position qui permettrait de prendre et reprendre indéfiniment les mêmes pierres [11]. En chinois, 劫 signifie aussi « menacer, piller », et « catastrophe » ;
-- **komi** : 込み (*komi*), « inclus, ajouté » en japonais ; 贴目 (*tiēmù*) en chinois, 덤 (*deom*) en coréen : les points ajoutés au score de Blanc [2].
+Le go est né en Chine il y a plus de 2 000 ans ; selon la légende, l'empereur Yao l'aurait conçu pour son fils. Il atteint la Corée vers le Ve siècle et le Japon au VIIe, et ne se répand en Occident qu'à la fin du XIXe siècle [9].
 
 ## Les règles du go sur un damier $n\times n$
 
@@ -142,7 +138,7 @@ Le go se joue sur un damier (*goban*) de $n\times n$ intersections, par deux jou
 1   +---B---+---W---+
 ```
 
-**Ko et komi.** Deux notions du go ne servent pas dans ce TP. La règle du *ko* interdit de rendre au damier une position qu'il a déjà eue, ce qui évite les cycles de prises et reprises sans fin. Le *komi* est un nombre de points, fixé avant la partie et non entier, que l'on ajoute au score de Blanc pour compenser l'avantage de jouer en premier (6,5 ou 7,5 points sur un damier 19×19).
+**Ko et komi.** Deux notions du go ne servent pas dans ce TP. La règle du *ko* (劫, *kō* en japonais, du sanskrit *kalpa*, un éon, une durée immense [11]) interdit de rendre au damier une position qu'il a déjà eue, ce qui évite les cycles de prises et reprises sans fin. Le *komi* (込み, « inclus, ajouté » en japonais ; 贴目, *tiēmù*, en chinois ; 덤, *deom*, en coréen [2]) est un nombre de points, fixé avant la partie et non entier, que l'on ajoute au score de Blanc pour compenser l'avantage de jouer en premier (6,5 ou 7,5 points sur un damier 19×19).
 
 (Voir les références [1] et [2] en fin de sujet.)
 
@@ -312,7 +308,7 @@ Lancer l'apprentissage, d'abord sur 3×3 (`julia --project=tp4 tp4/halpha0l.jl 3
 
 ### 3.3
 
-Comparer `HAlpha0L` et `NNQ` sur 5×5 en duel, avec `duel(g, policy(H, g; ε = 0.1), policy(A, g; ε = 0.1), 300, rng, true)` (puis comme Blanc). Quel est l'effet du nombre de simulations de jeu `H.nplay` (essayer 40 et 200), sans réentraîner ? Même question avec `HAlpha0L(g; sym = false)` : à chaque tirage d'un lot, `sym = true` applique à chaque exemple une des 8 symétries du damier, ce qui multiplie les données d'apprentissage. Quelles sont les limites de la comparaison « victoires contre l'aléatoire » ?
+Comparer `HAlpha0L` et `NNQ` sur 5×5 en duel, avec `duel(g, policy(H, g; ε = 0.1), policy(A, g; ε = 0.1), 300, rng, true)` (puis comme Blanc). Quel est l'effet du nombre de simulations de jeu `H.nplay` (essayer 40 et 200), sans réentraîner ? Même question avec `HAlpha0L(g; sym = false)` : à chaque tirage d'un lot, `sym = true` applique à chaque exemple une des 8 symétries du damier : l'identité, les rotations d'angle $\pi/2$ et $3\pi/2$, la symétrie centrale (rotation d'angle $\pi$) et les 4 symétries axiales (par rapport aux deux médianes et aux deux diagonales). Ces 8 transformations forment le groupe diédral $D_4$ du carré, d'ordre 8, engendré par une rotation d'angle $\pi/2$ et une symétrie axiale. Elles conservent les règles du go : la position transformée a la même valeur, et la politique se transforme par la même permutation des intersections. Cela multiplie les données d'apprentissage. Quelles sont les limites de la comparaison « victoires contre l'aléatoire » ?
 
 ## Références
 
