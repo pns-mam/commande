@@ -125,33 +125,7 @@ Le go se joue sur un damier (*goban*) de n×n intersections, par deux joueurs, N
 1   +---W---+---+---+
 ```
 
-**Ko.** Il est interdit de rendre au damier une position qu'il a déjà eue (règle du *superko positionnel*). Cela évite les cycles de prises et reprises sans fin. Ci-dessous, en haut à gauche, la pierre blanche `b3` n'a plus qu'une liberté, `c3` ; Noir y joue et la capture (en haut à droite). Sa pierre `c3` n'a alors plus qu'une liberté, `b3` : si Blanc pouvait reprendre aussitôt en `b3` (en bas), on retomberait sur la position de départ, et ainsi de suite. C'est interdit : Blanc doit d'abord jouer ailleurs.
-
-```
-    a   b   c   d   e          a   b   c   d   e
-5   +---+---+---+---+      5   +---+---+---+---+
-    |   |   |   |   |          |   |   |   |   |
-4   +---B---W---+---+      4   +---B---W---+---+
-    |   |   |   |   |          |   |   |   |   |
-3   B---W---+---W---+      3   B---+---B---W---+
-    |   |   |   |   |          |   |   |   |   |
-2   +---B---W---+---+      2   +---B---W---+---+
-    |   |   |   |   |          |   |   |   |   |
-1   +---+---+---+---+      1   +---+---+---+---+
-
-    a   b   c   d   e
-5   +---+---+---+---+
-    |   |   |   |   |
-4   +---B---W---+---+
-    |   |   |   |   |
-3   B---W---+---W---+
-    |   |   |   |   |
-2   +---B---W---+---+
-    |   |   |   |   |
-1   +---+---+---+---+
-```
-
-**Fin de partie.** La partie s'arrête après deux passes consécutives.
+**Fin de partie.** Un joueur peut toujours passer son tour (c'est le coup `p`), par exemple quand il estime n'avoir plus rien d'utile à jouer. La partie s'arrête quand les deux joueurs passent l'un après l'autre : Noir passe, puis Blanc passe aussitôt. Si l'un passe et que l'autre joue, la partie continue.
 
 **Score.** Dans le *comptage par aire* (règles chinoises, règles de Tromp–Taylor), le score d'un joueur est le nombre de ses pierres sur le damier, plus le nombre d'intersections vides qui ne touchent que ses pierres. Le gagnant est celui dont le score est le plus grand. (Dans le *comptage par territoire* des règles japonaises, on compte les intersections vides entourées et les prisonniers ; les résultats sont presque toujours les mêmes.) Ci-dessous, Noir a 6 pierres et la colonne `a` (5 intersections qui ne touchent que des pierres noires) : 11 points. Blanc a 5 pierres et la colonne `e` : 10 points. Les intersections vides de la colonne `c` touchent les deux couleurs : elles ne comptent pour personne. Noir gagne 11 à 10.
 
@@ -168,7 +142,7 @@ Le go se joue sur un damier (*goban*) de n×n intersections, par deux joueurs, N
 1   +---B---+---W---+
 ```
 
-**Komi.** Jouer en premier est un avantage. Pour le compenser, on ajoute au score de Blanc un nombre de points fixé avant la partie, le *komi* : 6,5 points en règles japonaises et coréennes, 7,5 en règles chinoises, sur un damier 19×19. On choisit une valeur non entière pour qu'il n'y ait pas de partie nulle. Avec un komi de 7,5 points, Blanc aurait 10 + 7,5 = 17,5 points dans la position ci-dessus, et gagnerait.
+**Ko et komi.** Deux notions du go ne servent pas dans ce TP. La règle du *ko* interdit de rendre au damier une position qu'il a déjà eue, ce qui évite les cycles de prises et reprises sans fin. Le *komi* est un nombre de points, fixé avant la partie et non entier, que l'on ajoute au score de Blanc pour compenser l'avantage de jouer en premier (6,5 ou 7,5 points sur un damier 19×19).
 
 (Voir les références [1] et [2] en fin de sujet.)
 
@@ -177,7 +151,7 @@ Le go se joue sur un damier (*goban*) de n×n intersections, par deux joueurs, N
 Le code des exercices joue au go avec les règles ci-dessus, aux simplifications suivantes près.
 
 1. **Pas de komi.** Le score est (aire de Noir) − (aire de Blanc). Il y a victoire de Noir si ce score est positif, de Blanc s'il est négatif, partie nulle s'il est nul. Sur de petits damiers, l'avantage du premier joueur est très grand (voir l'exercice 1 et la référence [3] pour n = 5).
-2. **Pas de superko, mais un nombre maximal de coups** : la partie s'arrête au bout de T coups, avec T = 20 pour n = 3 et T = 50 pour n = 5. Le nombre de coups déjà joués fait partie de l'état, ce qui garde le jeu markovien et supprime les cycles.
+2. **Pas de règle de ko, mais un nombre maximal de coups** : la partie s'arrête au bout de T coups, avec T = 20 pour n = 3 et T = 50 pour n = 5. Le nombre de coups déjà joués fait partie de l'état, ce qui garde le jeu markovien et supprime les cycles.
 3. **Récompense** : +1 pour une victoire, −1 pour une défaite, 0 pour une partie nulle, reçue à la fin de la partie seulement ; 0 à tous les autres coups, et pas d'actualisation (γ = 1).
 4. **État vu par le joueur qui doit jouer** : ses pierres valent +1, celles de l'adversaire −1. Un même objet (une table, un réseau) sert donc pour les deux couleurs. L'état est le triplet (damier, « le dernier coup était une passe », nombre de coups joués).
 5. **Adversaire aléatoire** : il joue uniformément parmi ses coups légaux, et ne passe que s'il n'a aucun autre coup.
