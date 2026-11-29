@@ -2,16 +2,17 @@
 ## MAM5-INUM - Commande optimale
 # **TP 4 - Let’s go**
 
-*Q-learning pour le jeu de go sur de petits damiers (3×3 et 5×5).*
+*Apprentissage par renforcement pour le jeu de go sur de petits damiers (n×n).*
 
-On apprend à jouer au go sur de petits damiers par *Q-learning* : avec une table de valeurs sur le damier 3×3 (exercice 1), puis avec un réseau de neurones sur le damier 5×5 (exercice 2). Dans les deux cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
+On apprend à jouer au go sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs *Q* sur le damier 3×3 (exercice 1), un réseau de neurones pour *Q* sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
 
 ## Organisation
 
-Les fichiers à compléter sont dans le dossier `tp4/` :
+Un cadre commun, `tp4/go.jl`, est fourni et complet (à lire, pas à modifier) : règles du go pour un damier n×n quelconque, boucle d'apprentissage, évaluation, mode texte pour jouer, courbes. Les trois agents sont dans le dossier `tp4/`, avec les lignes à compléter (repérées par le mot `TBC`, *to be completed*) :
 
-- `go3.jl` : damier 3×3, Q-table (exercice 1) ;
-- `go5nn.jl` : damier 5×5, réseau de neurones (exercice 2) ;
+- `qtable.jl` : table de valeurs *Q* (exercice 1) ;
+- `nnq.jl` : réseau de neurones pour *Q* (exercice 2) ;
+- `halpha0l.jl` : politique, valeur et recherche arborescente (exercice 3, bonus) ;
 - l'environnement Julia est décrit par `tp4/Project.toml` (paquets `Plots` et `Flux`).
 
 Première installation (quelques minutes, de l'ordre de 3 Go de paquets) :
@@ -20,15 +21,37 @@ Première installation (quelques minutes, de l'ordre de 3 Go de paquets) :
 julia --project=tp4 -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Lancement d'un fichier (depuis la racine du dépôt) :
+Lancement d'un agent depuis la racine du dépôt, éventuellement avec la taille n du damier (défaut : 3 pour `qtable.jl`, 5 pour les autres) :
 
 ```
-julia --project=tp4 tp4/go3.jl
+julia --project=tp4 tp4/nnq.jl 5
 ```
 
-Pour garder la main après l'apprentissage (jouer, tracer, inspecter les résultats), ajouter l'option `-i` : `julia --project=tp4 -i tp4/go3.jl`. Les variables `Qs` (ou `models` pour le 5×5) et `results` sont alors disponibles dans la session.
+Le programme entraîne l'agent dans les deux modes, affiche en temps réel l'avancement et le pourcentage de victoires contre un joueur aléatoire, compare les deux agents, enregistre les courbes d'apprentissage, puis propose une partie. Avant de compléter les lignes `TBC`, les fichiers s'exécutent, mais n'apprennent rien.
 
-Dans le code, les lignes à compléter sont repérées par le mot `TBC` (*to be completed*) ; avant de les compléter, les fichiers s'exécutent, mais n'apprennent rien.
+### Utiliser un agent : l'interface commune
+
+Les trois agents s'appellent de la même façon. Pour garder la main (jouer, tracer, inspecter), on les utilise depuis une session Julia (`julia --project=tp4`) :
+
+```julia
+include("tp4/nnq.jl")                 # charge go.jl puis définit l'agent NNQ
+g = Go(5)                                    # le jeu : damier 5×5 (n quelconque)
+L = NNQ(g)                                   # un agent : QTable(g), NNQ(g) ou HAlpha0L(g)
+ks, black, white = train!(L, g; mode = :self, N = 30_000, K = 500, M = 300)
+                                             # mode :random ou :self ; évaluation tous les K épisodes (M parties par couleur)
+play_interactive(g, L)                       # jouer contre L (vous êtes Blanc ; human = :black pour jouer Noir)
+```
+
+Pour comparer deux agents, ou un agent à un joueur de référence :
+
+```julia
+duel(g, policy(L1, g), policy(L2, g), 1000, MersenneTwister(1), true)   # (victoires, nuls, défaites) de L1 jouant Noir
+policy(RandomPlayer(), g)                    # le joueur aléatoire ; Optimal(g) : le joueur parfait (n = 3 seulement)
+```
+
+La fonction `experiment(g, () -> NNQ(g); N = ..., K = ..., M = ...)` fait ce que fait le programme : entraînement dans les deux modes, comparaison, courbes (`plot_learning(g, results)`), partie.
+
+Un agent est un sous-type de `Learner` qui définit `greedy(L, g, s, rng)` (son meilleur coup dans l'état `s`) et, pour un agent de type Q-learning, `observe!(L, g, s, a, r, done, s2, sgn)` (apprendre d'une transition) ; l'exercice 3 définit sa propre boucle `episode!`.
 
 ## Les règles du go sur un damier n×n
 
@@ -61,70 +84,40 @@ La fonction Q(s, a) estime le résultat (+1, 0 ou −1) que l'on peut espérer e
 
 $$ \pi_Q(s) \in \operatorname{arg\,max}_{a\ \text{légal en}\ s} Q(s,a). $$
 
-Dans `go3.jl`, les ex æquo sont départagés au hasard. C'est la politique que l'on évalue (contre un joueur aléatoire, contre le joueur parfait) et avec laquelle la machine joue. Pendant l'apprentissage, on utilise la politique *ε-gloutonne* : avec la probabilité ε, on joue un coup légal au hasard (exploration), sinon le coup glouton ; ε décroît au cours de l'apprentissage.
+Dans `qtable.jl`, les ex æquo sont départagés au hasard. C'est la politique que l'on évalue (contre un joueur aléatoire, contre le joueur parfait) et avec laquelle la machine joue. Pendant l'apprentissage, on utilise la politique *ε-gloutonne* : avec la probabilité ε, on joue un coup légal au hasard (exploration), sinon le coup glouton ; ε décroît au cours de l'apprentissage.
 
 Le Q-learning [4] n'est pas utilisé tel quel par AlphaGo [6], ni par AlphaGo Zero et AlphaZero [7, 8], mais il appartient à la même famille de méthodes d'apprentissage par renforcement : une fonction Q permet de calculer une politique (la politique gloutonne ci-dessus), et l'on retrouve dans ces programmes le self-play et l'approximation par réseaux de neurones. L'exercice 2 reprend les idées du DQN [5] (réseau de neurones pour Q, tampon de rejeu, réseau cible). AlphaGo, lui, n'apprend pas de fonction Q : il combine un *réseau de politique* (appris d'abord sur des parties d'experts, puis amélioré par apprentissage par renforcement en jouant contre lui-même), un *réseau de valeur* qui évalue les positions, et une recherche arborescente de Monte-Carlo (MCTS) qui les utilise. AlphaGo Zero et AlphaZero apprennent uniquement par self-play, sans partie humaine, avec un seul réseau (politique et valeur) qui guide la recherche. Le mode `:self` de ce TP en est la version minimale : la même idée de self-play, mais sans recherche, avec une fonction Q à la place de la politique et de la valeur, et sur un damier minuscule.
 
 ## Exercice 1
 
-Damier 3×3, Q-table. Le fichier `tp4/go3.jl` contient les règles (état, `step`, `legal`), une *solution exacte* du jeu par recherche négamax (`V`, `action_value`, `optimal_move`) et l'apprentissage. La Q-table est un dictionnaire dont les clés sont les couples (état, action) ; une action est une intersection (numérotée de 1 à 9) ou `0` pour passer.
+Damier 3×3, table de valeurs. Le fichier `tp4/qtable.jl` définit l'agent `QTable` : un dictionnaire dont les clés sont les couples (état, action), une action étant une intersection (numérotée de 1 à 9) ou le passe (10). Une valeur jamais mise à jour est nulle. Le cadre `go.jl` fournit aussi la *solution exacte* du jeu par recherche négamax : `Optimal(g)`, avec `V(O, g, s)` et `action_value(O, g, s, a)`.
 
 ### 1.1
 
-Lancer `V(START)` et `[action_value(START, a) for a in legal(START)]` (par exemple avec `julia -i`). Que signifient ces valeurs ? Qui gagne avec un jeu parfait ? Quels sont les premiers coups gagnants ?
+Avec `g = Go(3)` et `O = Optimal(g)`, lancer `V(O, g, start(g))` et `[action_value(O, g, start(g), a) for a in legal(g, start(g))]`. Que signifient ces valeurs ? Qui gagne avec un jeu parfait ? Quels sont les premiers coups gagnants ?
 
 ### 1.2
 
-Compléter les trois lignes marquées `TBC`. Dans chacune, on met à jour `Q[(s, a)]` par la règle du Q-learning, avec le pas `α` ; la fonction `maxq(Q, s)` donne le maximum de `Q(s, ·)` sur les coups légaux de `s`.
+Compléter les deux lignes marquées `TBC` de la fonction `observe!`, qui met à jour la table à partir d'une transition (s, a) → s2 : `r` est la récompense (0, sauf à la fin de la partie, où c'est le résultat pour le joueur qui vient de jouer), `done` indique que la partie est terminée, `sgn` vaut +1 en mode `:random` (l'état s2 est vu par l'agent) et −1 en mode `:self` (l'état s2 est vu par l'adversaire), `maxq(L, g, s2)` est le maximum de `Q(s2, ·)` sur les coups légaux de `s2`, et `L.α` est le pas d'apprentissage.
 
 ```julia
-# partie terminée après le coup a, de résultat r (vu du joueur qui vient de jouer)
-terminal!(Q, s, a, r, α) = (Q[(s, a)] = q(Q, s, a))     # TBC
-
-# l'agent (Noir) contre un adversaire aléatoire
-function episode_random!(Q, α, ε, rng)
-    s = START
-    while true
-        a = choose(Q, s, ε, rng)
-        s1, done, r = step(s, a)
-        if done
-            terminal!(Q, s, a, r, α); return
-        end
-        s2, done, r2 = step(s1, random_move(s1, rng))   # réponse aléatoire
-        if done
-            terminal!(Q, s, a, -r2, α); return
-        end
-        Q[(s, a)] = q(Q, s, a)                  # TBC : s2 est vu par l'agent
-        s = s2
-    end
-end
-
-# l'agent contre lui-même (même table pour les deux couleurs)
-function episode_self!(Q, α, ε, rng)
-    s = START
-    while true
-        a = choose(Q, s, ε, rng)
-        s1, done, r = step(s, a)
-        if done
-            terminal!(Q, s, a, r, α); return
-        end
-        Q[(s, a)] = q(Q, s, a)                  # TBC : s1 est vu par l'ADVERSAIRE
-        s = s1
-    end
+function observe!(L::QTable, g, s, a, r, done, s2, sgn)
+    y = q(L, s, a)                  # TBC : cible de Q-learning (r, done, sgn, maxq(L, g, s2))
+    L.Q[(s, a)] = q(L, s, a)        # TBC : rapprocher Q(s,a) de y, avec le pas L.α
 end
 ```
 
-Justifier en particulier pourquoi les deux mises à jour non terminales ne sont pas les mêmes.
+Justifier en particulier le rôle de `sgn`, et l'absence de terme dans la cible quand la partie est terminée.
 
 ### 1.3
 
-Lancer l'apprentissage : `julia --project=tp4 tp4/go3.jl`. Les paramètres sont en tête de la partie `main` du fichier : `N` épisodes par mode, une évaluation tous les `K` épisodes sur `M` parties par couleur, et `MODES = (:random, :self)` pour choisir le mode d'apprentissage (`:random`, `:self`, ou les deux). Pendant l'apprentissage, le programme affiche en temps réel l'avancement et le pourcentage de victoires de la politique gloutonne contre un joueur aléatoire, comme Noir et comme Blanc :
+Lancer l'apprentissage : `julia --project=tp4 tp4/qtable.jl`. Les paramètres sont en fin de fichier : `N` épisodes par mode, une évaluation tous les `K` épisodes sur `M` parties par couleur. Pendant l'apprentissage, le programme affiche en temps réel l'avancement et le pourcentage de victoires de la politique gloutonne contre un joueur aléatoire, comme Noir et comme Blanc :
 
 ```
-[random] episode 10000/1000000  (1 %): win rate vs random, as Black 85.9 %, as White 44.0 %
+[random] episode 10000/1000000  (1 %): win rate vs random, as Black 85.9 %, as White 44.0 %   (0 s)
 ```
 
-À la fin, il affiche des statistiques (taille de la table, victoires contre le joueur parfait, test exhaustif `perfect(Q)`) et enregistre `go3.png`. Pour retracer les courbes d'apprentissage : `plot_learning(results)`.
+À la fin, il affiche des statistiques contre le joueur parfait (parties gagnées, test exhaustif `perfect`) et enregistre `tp4/qtable-3.png`. Pour retracer les courbes : `plot_learning(g, results)`.
 
 ### 1.4
 
@@ -132,18 +125,19 @@ Comparer les deux modes d'apprentissage :
 
 - à partir de quel épisode l'agent bat-il le joueur aléatoire dans toutes les parties comme Noir ?
 - pourquoi la table apprise contre l'adversaire aléatoire joue-t-elle mal comme Blanc ?
-- que valent les taux de victoire contre le joueur parfait ? Le test `perfect(Q)` est-il vrai ?
+- que valent les taux de victoire contre le joueur parfait ? Le test `perfect` est-il vrai ?
 
 ### 1.5
 
-Jouer contre la machine. À la fin de l'apprentissage, si le programme est lancé depuis un terminal, il propose une partie : taper `s` (table apprise par self-play), `r` (table apprise contre l'aléatoire), `o` (joueur parfait) ou `n` (non), puis choisir sa couleur. On peut aussi, après un lancement avec `-i`, appeler à la main la fonction `play_interactive`. Les intersections se notent `a1` à `c3` (colonnes a–c, lignes 1–3, la ligne 3 en haut) ; `p` (ou `pass`) pour passer, `q` pour quitter. Par défaut, vous jouez Blanc (en second) ; `human = :black` pour jouer Noir.
+Jouer contre la machine. À la fin de l'apprentissage, si le programme est lancé depuis un terminal, il propose une partie : taper `s` (table apprise par self-play), `r` (table apprise contre l'aléatoire), `o` (joueur parfait) ou `n` (non), puis choisir sa couleur. Depuis une session Julia, avec `players` renvoyé par `experiment`, ou avec les agents entraînés par `train!` :
 
 ```julia
-play_interactive(Qs[:self])                     # contre la table apprise par self-play
-play_interactive(Qs[:random])                   # contre la table apprise contre l'aléatoire
-play_interactive(:optimal)                      # contre le joueur parfait (vous êtes Blanc)
-play_interactive(:optimal; human = :black)      # contre le joueur parfait (vous êtes Noir)
+play_interactive(g, L)                           # contre l'agent L (vous êtes Blanc)
+play_interactive(g, Optimal(g))                  # contre le joueur parfait
+play_interactive(g, Optimal(g); human = :black)  # vous jouez Noir
 ```
+
+Les intersections se notent `a1` à `c3` (colonnes a–c, lignes 1–3, la ligne 3 en haut) ; `p` (ou `pass`) pour passer, `q` pour quitter. Les pierres sont sur les intersections de la grille : `B` pour Noir, `W` pour Blanc, `+` pour une intersection vide.
 
 ### 1.6
 
@@ -151,7 +145,7 @@ Battre le joueur parfait. Avec quelle couleur est-ce possible ? Quels coups faut
 
 ## Exercice 2
 
-Damier 5×5, réseau de neurones. Sur 5×5, il y a environ 3^25 ≈ 8,5·10^11 configurations du damier : une table n'est plus envisageable. La fonction Q(s, ·) est approchée par un réseau de neurones (*Flux*) qui prend en entrée quatre plans 5×5 (pierres du joueur qui joue, pierres de l'adversaire, « le dernier coup était une passe », numéro du coup divisé par T) et donne en sortie 26 valeurs : une par intersection, plus une pour passer.
+Damier 5×5, réseau de neurones. Sur 5×5, il y a environ 3^25 ≈ 8,5·10^11 configurations du damier : une table n'est plus envisageable. L'agent `NNQ` (`tp4/nnq.jl`) approche la fonction Q(s, ·) par un réseau de neurones (*Flux*) qui prend en entrée quatre plans 5×5 (pierres du joueur qui joue, pierres de l'adversaire, « le dernier coup était une passe », numéro du coup divisé par T) et donne en sortie 26 valeurs : une par intersection, plus une pour passer.
 
 On utilise le Q-learning avec approximation de fonction (*deep Q-network*, DQN) :
 
@@ -162,63 +156,88 @@ On utilise le Q-learning avec approximation de fonction (*deep Q-network*, DQN)�
 
 ### 2.1
 
-Compléter les trois lignes marquées `TBC` de `tp4/go5nn.jl` :
+Compléter les trois lignes marquées `TBC` de `tp4/nnq.jl` :
 
 ```julia
-# réseau : 100 entrées (4 plans 5×5 aplatis), NA = 26 sorties
-make_model() = Chain(Flux.flatten, Dense(4n * n => NA))     # TBC : ajouter des couches cachées
+# réseau : 4n² entrées (4 plans n×n aplatis), npass(g) = n²+1 sorties
+make_model(g::Go) = Chain(Flux.flatten, Dense(4g.n^2 => npass(g)))   # TBC : ajouter des couches cachées
 
-# un pas de gradient sur un lot de B transitions tirées au hasard
-function learn!(model, target, opt, R::Replay, sgn, B, rng)
-    ids = rand(rng, 1:R.len, B)
-    X = features(R.s[ids]); X2 = features(R.s2[ids])
-    A = zeros(Float32, NA, B); M2 = zeros(Float32, NA, B)
-    for (j, i) in enumerate(ids)
-        A[R.a[i], j] = 1; M2[:, j] .= R.m2[i]     # A : actions jouées (one-hot), M2 : coups légaux dans s′
-    end
-    d = Float32.(R.done[ids]); r = R.r[ids]
-    qmax = vec(maximum(target(X2) .- 1f9 .* (1 .- M2); dims = 1))   # max sur les coups légaux de s′
+# un pas de gradient sur un lot de B transitions tirées au hasard (dans learn!)
+    d = Float32.(L.done[ids]); r = L.r[ids]; sgn = L.sgn[ids]
+    qmax = vec(maximum(L.target(X2) .- 1f9 .* (1 .- M2); dims = 1))   # max sur les coups légaux de s′
     y = r                                       # TBC : cible de Q-learning (d, sgn, qmax)
-    loss, grads = Flux.withgradient(model) do m
-        qsa = vec(sum(m(X); dims = 1))          # TBC : Q_θ(s, a) pour l'action jouée seulement
+    loss, grads = Flux.withgradient(L.model) do m
+        qsa = vec(sum(m(X); dims = 1))          # TBC : Q_θ(s, a) pour l'action jouée seulement (utiliser A)
         Flux.Losses.huber_loss(qsa, y)
     end
-    Flux.update!(opt, model, grads[1])
-    return loss
-end
 ```
 
-Quelques indications : `d` vaut 1 si la partie est terminée après la transition, `sgn` vaut +1 en mode `:random` et −1 en mode `:self`. Une couche dense s'écrit `Dense(m => k, relu)`, et le produit terme à terme `m(X) .* A` ne garde, dans chaque colonne, que la sortie de l'action jouée. Justifier le terme `1f9 .* (1 .- M2)`.
+Quelques indications : `d` vaut 1 si la partie est terminée après la transition, `sgn` vaut +1 en mode `:random` et −1 en mode `:self`, `A` est la matrice des actions jouées en codage « one-hot » (une colonne par transition). Une couche dense s'écrit `Dense(m => k, relu)`. Justifier le terme `1f9 .* (1 .- M2)`.
 
 ### 2.2
 
-Lancer l'apprentissage : `julia --project=tp4 tp4/go5nn.jl`. Les paramètres `N`, `Nε`, `K`, `M` et `MODES` sont en tête de la partie `main` (comme pour le 3×3) ; `train` accepte aussi les options `lr`, `lr_end` (taux d'apprentissage au début et à la fin), `τ` (vitesse du réseau cible), `B` (taille des lots). Le programme affiche en temps réel l'avancement, le pourcentage de victoires contre un joueur aléatoire (comme Noir et comme Blanc) et le temps écoulé :
+Lancer l'apprentissage : `julia --project=tp4 tp4/nnq.jl 5`. Les paramètres `N`, `Nε`, `K` et `M` sont en fin de fichier (comme pour le 3×3) ; le constructeur `NNQ(g; lr, lr_end, τ, B, ...)` accepte aussi `lr`, `lr_end` (taux d'apprentissage au début et à la fin), `τ` (vitesse du réseau cible) et `B` (taille des lots). Le programme affiche en temps réel l'avancement, le pourcentage de victoires contre un joueur aléatoire (comme Noir et comme Blanc) et le temps écoulé :
 
 ```
 [random] episode 5000/30000  (17 %): win rate vs random, as Black 95.3 %, as White 97.0 %   (40 s)
 ```
 
-À la fin, il affiche un duel entre le réseau appris par self-play et celui appris contre l'aléatoire (victoires/nuls/défaites sur 1000 parties) et enregistre `go5nn.png` ; `plot_learning(results)` retrace les courbes.
+À la fin, il affiche un duel entre l'agent appris par self-play et celui appris contre l'aléatoire (victoires/nuls/défaites sur 1000 parties) et enregistre `tp4/nnq-5.png`.
 
 ### 2.3
 
-Comparer les deux modes : vitesse d'apprentissage, régularité des courbes (le mode `:self` s'effondre au début, pourquoi ?), niveau final, résultat du duel. Que se passe-t-il si l'on fixe `lr_end = lr` et `τ = 0` (pas de décroissance, copie du réseau cible tous les `C` pas) ?
+Comparer les deux modes : vitesse d'apprentissage, régularité des courbes (le mode `:self` s'effondre au début, pourquoi ?), niveau final, résultat du duel. Que se passe-t-il si l'on supprime la décroissance du taux d'apprentissage (`lr_end = lr`) ? Et si le réseau cible est recopié à chaque pas (`τ = 1`) ?
 
 ### 2.4
 
-Jouer contre la machine. À la fin de l'apprentissage, si le programme est lancé depuis un terminal, il propose une partie : taper `s` (réseau appris par self-play), `r` (réseau appris contre l'aléatoire) ou `n` (non), puis choisir sa couleur. On peut aussi, avec `julia --project=tp4 -i tp4/go5nn.jl`, appeler `play_interactive` à la main :
+Jouer contre la machine. À la fin de l'apprentissage, si le programme est lancé depuis un terminal, il propose une partie : taper `s` (agent appris par self-play), `r` (agent appris contre l'aléatoire) ou `n` (non), puis choisir sa couleur. Depuis une session Julia :
 
 ```julia
-play_interactive(models[:self])                 # contre le réseau appris par self-play
-play_interactive(models[:random])               # contre le réseau appris contre l'aléatoire
-play_interactive(models[:self]; human = :black) # vous jouez Noir
+play_interactive(g, L)                  # contre l'agent L, entraîné avec train!
+play_interactive(g, L; human = :black)  # vous jouez Noir
 ```
 
 Les intersections se notent `a1` à `e5` (colonnes a–e, lignes 1–5, la ligne 5 en haut) ; `p` pour passer, `q` pour quitter. Contrairement au 3×3, aucun joueur parfait n'est fourni pour 5×5 : le jeu est résolu (référence [3]), mais ce calcul est bien plus lourd que la recherche exhaustive du 3×3.
 
 ### 2.5
 
-Jouer plusieurs parties contre chacun des deux réseaux, comme Noir et comme Blanc. Lequel est le plus difficile à battre ? Comparer avec le résultat du duel affiché à la fin de l'apprentissage.
+Jouer plusieurs parties contre chacun des deux agents, comme Noir et comme Blanc. Lequel est le plus difficile à battre ? Comparer avec le résultat du duel affiché à la fin de l'apprentissage.
+
+## Exercice 3 (bonus)
+
+L'agent `HAlpha0L` (`tp4/halpha0l.jl`, « home-made AlphaZero light ») n'apprend pas de fonction Q. Un réseau à deux têtes f<sub>θ</sub>(s) = (p, v) donne une *politique* p(s, ·) (probabilités a priori des coups) et une *valeur* v(s) ∈ [−1, 1] (résultat espéré pour le joueur qui doit jouer). Une recherche arborescente de Monte-Carlo (MCTS) les utilise pour choisir chaque coup : depuis la position s, on fait `nsim` simulations. Une simulation descend dans l'arbre en choisissant, dans chaque nœud, le coup qui maximise le score PUCT
+
+$$ \frac{W(s,a)}{N(s,a)} + c \, p(s,a) \, \frac{\sqrt{\sum_b N(s,b)}}{1 + N(s,a)}, $$
+
+où N(s, a) est le nombre de passages par (s, a) et W(s, a) la somme des valeurs obtenues (le premier terme vaut 0 si N(s, a) = 0), jusqu'à une position nouvelle, évaluée par le réseau (pas de partie jouée au hasard) ; la valeur obtenue remonte le long du chemin. Le coup joué est tiré selon les nombres de visites N(s, ·).
+
+L'apprentissage imite la recherche et le résultat de la partie : à la fin de chaque partie, chaque position s rencontrée est stockée avec π(s, ·) = N(s, ·)/ΣN (nombres de visites à la racine) et z = résultat de la partie pour le joueur qui doit jouer dans s ; le réseau minimise l'entropie croisée entre p(s, ·) et π, plus (v(s) − z)², sur des lots tirés au hasard. Les deux modes sont les mêmes que pour les autres agents (`:self` : le réseau joue les deux couleurs, comme AlphaZero ; `:random` : l'agent joue Noir contre un adversaire aléatoire).
+
+### 3.1
+
+Compléter les trois lignes marquées `TBC` de `tp4/halpha0l.jl` : le choix du coup par le score PUCT dans `simulate!`, la valeur remontée (dans `simulate!`, qui renvoie la valeur de la position pour le joueur qui doit y jouer), et le signe de z dans `episode!` :
+
+```julia
+    a = node.A[1]            # TBC : le coup légal qui maximise le score PUCT (node.P, node.N, node.W, c, Ntot)
+    s1, done, r = step(g, s, a)
+    v = done ? Float32(r) : simulate!(net, g, tree, s1, c)   # TBC : valeur du coup a pour le joueur qui joue dans s
+    ...
+        z = result           # TBC : en mode :self, le joueur qui doit jouer alterne d'une position à l'autre
+```
+
+Justifier chacun des signes.
+
+### 3.2
+
+Lancer l'apprentissage, d'abord sur 3×3 (`julia --project=tp4 tp4/halpha0l.jl 3`) puis sur 5×5. Relever le nombre de parties nécessaires et la durée par rapport à `QTable` (3×3) et à `NNQ` (5×5). Pour `HAlpha0L`, l'évaluation joue avec la recherche : elle coûte plus cher, d'où un `M` plus petit.
+
+### 3.3
+
+Comparer `HAlpha0L` et `NNQ` sur 5×5 en duel, avec `duel(g, policy(H, g; ε = 0.1), policy(A, g; ε = 0.1), 300, rng, true)` (puis comme Blanc). Quel est l'effet du nombre de simulations de jeu `H.nplay` (essayer 40 et 200), sans réentraîner ? Quelles sont les limites de la comparaison « victoires contre l'aléatoire » ?
+
+### 3.4
+
+Pistes pour aller plus loin : utiliser les 8 symétries du damier pour multiplier les données d'apprentissage ; remplacer le réseau par un réseau convolutif ; réutiliser l'arbre d'une recherche à la suivante ; tester sur 7×7.
 
 ## Références
 
