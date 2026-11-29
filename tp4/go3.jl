@@ -262,8 +262,8 @@ end
 
 # ---------------------------------------------------------------- interactive play
 
-# Text mode: the machine (greedy w.r.t. Q) plays against a human. Squares are named a1…c3
-# (columns a–c, rows 1–3, row 3 at the top); a move is a square ("b2") or "pass" ("p");
+# Text mode: the machine (greedy w.r.t. Q) plays against a human. Intersections are named a1…c3
+# (columns a–c, rows 1–3, row 3 at the top); a move is an intersection ("b2") or "pass" ("p");
 # "q" quits. By default the human plays White (second); use human = :black to play first.
 # The machine plays greedily w.r.t. a learned table Q, or perfectly if Q = :optimal (exact
 # minimax solution: as Black it always wins; as White it can only be beaten by a perfect human).
@@ -272,13 +272,12 @@ sq(k) = string('a' + (k - 1) % n, (k - 1) ÷ n + 1)
 name(a) = a == 0 ? "pass" : sq(a)
 
 function show_board(io::IO, b::Board)       # b: absolute colours, Black = +1
-    sym = Dict(1 => 'B', -1 => 'W', 0 => '.')
-    println(io, "    ", join(('a' + c - 1 for c in 1:n), ' '))
-    println(io, "  +", "-"^(2n + 1), "+")
+    sym = Dict(1 => 'B', -1 => 'W', 0 => '+')
+    println(io, "    ", join(('a' + c - 1 for c in 1:n), "   "))      # stones sit on the intersections
     for r in n:-1:1
-        println(io, r, " | ", join((sym[b[n * (r - 1) + c]] for c in 1:n), ' '), " |")
+        println(io, r, "   ", join((sym[b[n * (r - 1) + c]] for c in 1:n), "---"))
+        r > 1 && println(io, "    ", join(("|" for c in 1:n), "   "))
     end
-    println(io, "  +", "-"^(2n + 1), "+")
 end
 
 function parse_move(str)
