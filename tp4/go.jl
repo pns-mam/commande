@@ -332,11 +332,14 @@ end
 sq(g::Go, k) = string('a' + (k - 1) % g.n, (k - 1) ÷ g.n + 1)
 name(g::Go, a) = a == npass(g) ? "pass" : sq(g, a)
 
-function show_board(io::IO, g::Go, b)       # b: absolute colours, Black = +1; stones sit on the intersections
-    n = g.n; sym = Dict(1 => 'B', -1 => 'W', 0 => '+')
+# Black (B) and White (W) are shown in bold, in red and green when the terminal supports colours
+# (`color = false` for plain text; the standard 8 colours are readable on light and dark backgrounds).
+function show_board(io::IO, g::Go, b; color = get(io, :color, false))
+    n = g.n
+    sym(x) = x == 0 ? "+" : x == 1 ? (color ? "\e[1;31mB\e[0m" : "B") : (color ? "\e[1;32mW\e[0m" : "W")
     println(io, "    ", join(('a' + c - 1 for c in 1:n), "   "))
     for r in n:-1:1
-        println(io, r, "   ", join((sym[b[n * (r - 1) + c]] for c in 1:n), "---"))
+        println(io, r, "   ", join((sym(b[n * (r - 1) + c]) for c in 1:n), "---"))
         r > 1 && println(io, "    ", join(("|" for c in 1:n), "   "))
     end
 end

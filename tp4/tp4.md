@@ -2,6 +2,21 @@
 ## MAM5-INUM - Commande optimale
 # **TP 4 - Let’s go**
 
+```
+    a   b   c   d   e
+5   +---W---+---+---+
+    |   |   |   |   |
+4   +---B---W---+---+
+    |   |   |   |   |
+3   B---B---W---W---+
+    |   |   |   |   |
+2   +---+---B---+---+
+    |   |   |   |   |
+1   +---+---+---+---+
+```
+
+*Une position sur un damier 5×5 (`B` : Noir, `W` : Blanc, `+` : intersection vide).*
+
 *Apprentissage par renforcement pour le jeu de go sur de petits damiers (n×n).*
 
 On apprend à jouer au go sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs *Q* sur le damier 3×3 (exercice 1), un réseau de neurones pour *Q* sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
@@ -53,17 +68,107 @@ La fonction `experiment(g, () -> NNQ(g); N = ..., K = ..., M = ...)` fait ce que
 
 Un agent est un sous-type de `Learner` qui définit `greedy(L, g, s, rng)` (son meilleur coup dans l'état `s`) et, pour un agent de type Q-learning, `observe!(L, g, s, a, r, done, s2, sgn)` (apprendre d'une transition) ; l'exercice 3 définit sa propre boucle `episode!`.
 
+## Origine du go et vocabulaire
+
+Le go est né en Chine il y a plus de 2 000 ans ; selon la légende, l'empereur Yao l'aurait conçu pour son fils. Il atteint la Corée vers le Ve siècle et le Japon au VIIe, et ne se répand en Occident qu'à la fin du XIXe siècle [9]. Les mots que l'on emploie sont le plus souvent japonais, d'origine chinoise :
+
+- **go** : abréviation du japonais *igo* (囲碁), lui-même issu du chinois 围棋 (*wéiqí*), « jeu de plateau d'encerclement » ; en coréen, *baduk* (바둑) [10] ;
+- **ko** : 劫 (*kō* en japonais, *jié* en chinois), du sanskrit *kalpa*, un éon, une durée immense ; en go, la position qui permettrait de prendre et reprendre indéfiniment les mêmes pierres [11]. En chinois, 劫 signifie aussi « menacer, piller », et « catastrophe » ;
+- **komi** : 込み (*komi*), « inclus, ajouté » en japonais ; 贴目 (*tiēmù*) en chinois, 덤 (*deom*) en coréen : les points ajoutés au score de Blanc [2].
+
 ## Les règles du go sur un damier n×n
 
-Le go se joue sur un damier (*goban*) de n×n intersections, par deux joueurs, Noir et Blanc. Noir commence ; les joueurs jouent ensuite à tour de rôle, en posant une pierre de leur couleur sur une intersection vide, ou en passant.
+Le go se joue sur un damier (*goban*) de n×n intersections, par deux joueurs, Noir (`B`, *black*) et Blanc (`W`, *white*). Noir commence ; les joueurs jouent ensuite à tour de rôle, en posant une pierre de leur couleur sur une intersection vide, ou en passant. Dans les figures de ce sujet, comme dans le programme, les pierres sont posées sur les intersections de la grille : `+` est une intersection vide, les colonnes sont notées `a`, `b`, … et les lignes `1`, `2`, … (la ligne 1 en bas).
 
-- **Chaînes et libertés.** Deux pierres de même couleur sont connectées si elles occupent des intersections voisines (haut, bas, gauche, droite). Une *chaîne* est un ensemble maximal de pierres connectées. Ses *libertés* sont les intersections vides voisines d'une de ses pierres.
-- **Capture.** Quand un joueur pose une pierre, toutes les chaînes adverses qui n'ont plus aucune liberté sont retirées du damier.
-- **Suicide.** Un coup qui laisserait sa propre chaîne sans liberté (après les captures éventuelles) est interdit.
-- **Ko.** Il est interdit de rendre au damier une position qu'il a déjà eue (règle du *superko positionnel*). Cela évite les cycles de prises et reprises sans fin.
-- **Fin de partie.** La partie s'arrête après deux passes consécutives.
-- **Score.** Dans le *comptage par aire* (règles chinoises, règles de Tromp–Taylor), le score d'un joueur est le nombre de ses pierres sur le damier, plus le nombre d'intersections vides qui ne touchent que ses pierres. Le gagnant est celui dont le score est le plus grand. (Dans le *comptage par territoire* des règles japonaises, on compte les intersections vides entourées et les prisonniers ; les résultats sont presque toujours les mêmes.)
-- **Komi.** Jouer en premier est un avantage. Pour le compenser, on ajoute au score de Blanc un nombre de points fixé avant la partie, le *komi* : 6,5 points en règles japonaises et coréennes, 7,5 en règles chinoises, sur un damier 19×19. On choisit une valeur non entière pour qu'il n'y ait pas de partie nulle.
+**Chaînes et libertés.** Deux pierres de même couleur sont connectées si elles occupent des intersections voisines (haut, bas, gauche, droite). Une *chaîne* est un ensemble maximal de pierres connectées. Ses *libertés* sont les intersections vides voisines d'une de ses pierres. Ci-dessous, la chaîne noire `b3`–`c3` a 5 libertés : `b2`, `c2`, `a3`, `d3` et `b4` (`c4` est occupée par une pierre blanche : ce n'est pas une liberté).
+
+```
+    a   b   c   d   e
+5   +---+---+---+---+
+    |   |   |   |   |
+4   +---+---W---+---+
+    |   |   |   |   |
+3   +---B---B---+---+
+    |   |   |   |   |
+2   +---+---+---+---+
+    |   |   |   |   |
+1   +---+---+---+---+
+```
+
+**Capture.** Quand un joueur pose une pierre, toutes les chaînes adverses qui n'ont plus aucune liberté sont retirées du damier. Ci-dessous, la pierre blanche `c3` n'a plus qu'une liberté, `c2` : Noir y joue et la capture (à gauche, avant ; à droite, après).
+
+```
+    a   b   c   d   e          a   b   c   d   e
+5   +---+---+---+---+      5   +---+---+---+---+
+    |   |   |   |   |          |   |   |   |   |
+4   +---+---B---+---+      4   +---+---B---+---+
+    |   |   |   |   |          |   |   |   |   |
+3   +---B---W---B---+      3   +---B---+---B---+
+    |   |   |   |   |          |   |   |   |   |
+2   +---+---+---+---+      2   +---+---B---+---+
+    |   |   |   |   |          |   |   |   |   |
+1   +---+---+---+---+      1   +---+---+---+---+
+```
+
+**Suicide.** Un coup qui laisserait sa propre chaîne sans liberté (après les captures éventuelles) est interdit. Ci-dessous, Noir ne peut pas jouer en `a1` : sa pierre n'aurait aucune liberté et ne capturerait rien (les deux pierres blanches `a2` et `b1` ont chacune des libertés).
+
+```
+    a   b   c   d   e
+5   +---+---+---+---+
+    |   |   |   |   |
+4   +---+---+---+---+
+    |   |   |   |   |
+3   +---+---+---+---+
+    |   |   |   |   |
+2   W---+---+---+---+
+    |   |   |   |   |
+1   +---W---+---+---+
+```
+
+**Ko.** Il est interdit de rendre au damier une position qu'il a déjà eue (règle du *superko positionnel*). Cela évite les cycles de prises et reprises sans fin. Ci-dessous, en haut à gauche, la pierre blanche `b3` n'a plus qu'une liberté, `c3` ; Noir y joue et la capture (en haut à droite). Sa pierre `c3` n'a alors plus qu'une liberté, `b3` : si Blanc pouvait reprendre aussitôt en `b3` (en bas), on retomberait sur la position de départ, et ainsi de suite. C'est interdit : Blanc doit d'abord jouer ailleurs.
+
+```
+    a   b   c   d   e          a   b   c   d   e
+5   +---+---+---+---+      5   +---+---+---+---+
+    |   |   |   |   |          |   |   |   |   |
+4   +---B---W---+---+      4   +---B---W---+---+
+    |   |   |   |   |          |   |   |   |   |
+3   B---W---+---W---+      3   B---+---B---W---+
+    |   |   |   |   |          |   |   |   |   |
+2   +---B---W---+---+      2   +---B---W---+---+
+    |   |   |   |   |          |   |   |   |   |
+1   +---+---+---+---+      1   +---+---+---+---+
+
+    a   b   c   d   e
+5   +---+---+---+---+
+    |   |   |   |   |
+4   +---B---W---+---+
+    |   |   |   |   |
+3   B---W---+---W---+
+    |   |   |   |   |
+2   +---B---W---+---+
+    |   |   |   |   |
+1   +---+---+---+---+
+```
+
+**Fin de partie.** La partie s'arrête après deux passes consécutives.
+
+**Score.** Dans le *comptage par aire* (règles chinoises, règles de Tromp–Taylor), le score d'un joueur est le nombre de ses pierres sur le damier, plus le nombre d'intersections vides qui ne touchent que ses pierres. Le gagnant est celui dont le score est le plus grand. (Dans le *comptage par territoire* des règles japonaises, on compte les intersections vides entourées et les prisonniers ; les résultats sont presque toujours les mêmes.) Ci-dessous, Noir a 6 pierres et la colonne `a` (5 intersections qui ne touchent que des pierres noires) : 11 points. Blanc a 5 pierres et la colonne `e` : 10 points. Les intersections vides de la colonne `c` touchent les deux couleurs : elles ne comptent pour personne. Noir gagne 11 à 10.
+
+```
+    a   b   c   d   e
+5   +---B---+---W---+
+    |   |   |   |   |
+4   +---B---+---W---+
+    |   |   |   |   |
+3   +---B---B---W---+
+    |   |   |   |   |
+2   +---B---+---W---+
+    |   |   |   |   |
+1   +---B---+---W---+
+```
+
+**Komi.** Jouer en premier est un avantage. Pour le compenser, on ajoute au score de Blanc un nombre de points fixé avant la partie, le *komi* : 6,5 points en règles japonaises et coréennes, 7,5 en règles chinoises, sur un damier 19×19. On choisit une valeur non entière pour qu'il n'y ait pas de partie nulle. Avec un komi de 7,5 points, Blanc aurait 10 + 7,5 = 17,5 points dans la position ci-dessus, et gagnerait.
 
 (Voir les références [1] et [2] en fin de sujet.)
 
@@ -137,7 +242,7 @@ play_interactive(g, Optimal(g))                  # contre le joueur parfait
 play_interactive(g, Optimal(g); human = :black)  # vous jouez Noir
 ```
 
-Les intersections se notent `a1` à `c3` (colonnes a–c, lignes 1–3, la ligne 3 en haut) ; `p` (ou `pass`) pour passer, `q` pour quitter. Les pierres sont sur les intersections de la grille : `B` pour Noir, `W` pour Blanc, `+` pour une intersection vide.
+Les intersections se notent `a1` à `c3` (colonnes a–c, lignes 1–3, la ligne 3 en haut) ; `p` (ou `pass`) pour passer, `q` pour quitter. Les pierres sont sur les intersections de la grille : `B` pour Noir, `W` pour Blanc, `+` pour une intersection vide (`B` en gras rouge et `W` en gras vert, si le terminal gère les couleurs).
 
 ### 1.6
 
@@ -233,11 +338,7 @@ Lancer l'apprentissage, d'abord sur 3×3 (`julia --project=tp4 tp4/halpha0l.jl 3
 
 ### 3.3
 
-Comparer `HAlpha0L` et `NNQ` sur 5×5 en duel, avec `duel(g, policy(H, g; ε = 0.1), policy(A, g; ε = 0.1), 300, rng, true)` (puis comme Blanc). Quel est l'effet du nombre de simulations de jeu `H.nplay` (essayer 40 et 200), sans réentraîner ? Quelles sont les limites de la comparaison « victoires contre l'aléatoire » ?
-
-### 3.4
-
-Pistes pour aller plus loin : utiliser les 8 symétries du damier pour multiplier les données d'apprentissage ; remplacer le réseau par un réseau convolutif ; réutiliser l'arbre d'une recherche à la suivante ; tester sur 7×7.
+Comparer `HAlpha0L` et `NNQ` sur 5×5 en duel, avec `duel(g, policy(H, g; ε = 0.1), policy(A, g; ε = 0.1), 300, rng, true)` (puis comme Blanc). Quel est l'effet du nombre de simulations de jeu `H.nplay` (essayer 40 et 200), sans réentraîner ? Même question avec `HAlpha0L(g; sym = false)` : à chaque tirage d'un lot, `sym = true` applique à chaque exemple une des 8 symétries du damier, ce qui multiplie les données d'apprentissage. Quelles sont les limites de la comparaison « victoires contre l'aléatoire » ?
 
 ## Références
 
@@ -249,3 +350,7 @@ Pistes pour aller plus loin : utiliser les 8 symétries du damier pour multipli
 6. AlphaGo : D. Silver et al., *Mastering the game of Go with deep neural networks and tree search*, Nature 529, 484–489, 2016, [doi:10.1038/nature16961](https://doi.org/10.1038/nature16961).
 7. AlphaGo Zero : D. Silver et al., *Mastering the game of Go without human knowledge*, Nature 550, 354–359, 2017, [doi:10.1038/nature24270](https://doi.org/10.1038/nature24270).
 8. AlphaZero : D. Silver et al., *A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play*, Science 362(6419), 1140–1144, 2018, [doi:10.1126/science.aar6404](https://doi.org/10.1126/science.aar6404).
+9. Histoire du go : [History of Go (Wikipédia)](https://en.wikipedia.org/wiki/History_of_Go).
+10. Noms du jeu : [Weiqi (Wikipédia)](https://en.wikipedia.org/wiki/Weiqi), section « Names of the game ».
+11. Ko : [劫 (Jisho)](https://jisho.org/word/%E5%8A%AB) (sens japonais : kalpa et ko) ; [劫 (Wiktionnaire anglais)](https://en.wiktionary.org/wiki/%E5%8A%AB) (sens chinois).
+

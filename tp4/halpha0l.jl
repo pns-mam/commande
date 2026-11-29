@@ -97,12 +97,13 @@ mutable struct HAlpha0L{S} <: Learner
     nsim::Int; nplay::Int; c::Float64; noise::Float64; tmoves::Int      # search parameters
     cap::Int; len::Int; pos::Int; s::Vector{S}; π::Vector{Vector{Float32}}; z::Vector{Float32}   # buffer
     lr::Float64; lr_end::Float64; B::Int; G::Int; warm::Int
+    sym::Bool                                                           # use the 8 symmetries of the board
 end
 function HAlpha0L(g::Go{N}; nsim = 40, nplay = 40, c = 1.5, noise = 0.25, tmoves = 6, cap = 50_000,
-                  lr = 2e-3, lr_end = 1e-4, B = 64, G = 10, warm = 500) where {N}
+                  lr = 2e-3, lr_end = 1e-4, B = 64, G = 10, warm = 500, sym = true) where {N}
     net = make_net(g); s0 = start(g)
     HAlpha0L{State{N}}(net, Flux.setup(Flux.Adam(lr), net), nsim, nplay, c, noise, tmoves,
-        cap, 0, 0, fill(s0, cap), [zeros(Float32, N + 1) for _ in 1:cap], zeros(Float32, cap), lr, lr_end, B, G, warm)
+        cap, 0, 0, fill(s0, cap), [zeros(Float32, N + 1) for _ in 1:cap], zeros(Float32, cap), lr, lr_end, B, G, warm, sym)
 end
 
 schedule!(L::HAlpha0L, k, N) = Flux.adjust!(L.opt, L.lr * (L.lr_end / L.lr)^((k - 1) / (N - 1)))
@@ -119,10 +120,25 @@ function store!(L::HAlpha0L, s, π, z)
     L.s[i] = s; L.π[i] = π; L.z[i] = z
 end
 
-# One gradient step on a random minibatch
+# The 8 symmetries of the square board, as permutations of the points: new point i = old point perm[i]
+function symmetries(n)
+    pts = [(r, c) for r in 1:n for c in 1:n]; idx(r, c) = n * (r - 1) + c
+    maps = [(r, c) -> (r, c), (r, c) -> (c, n + 1 - r), (r, c) -> (n + 1 - r, n + 1 - c), (r, c) -> (n + 1 - c, r),
+            (r, c) -> (r, n + 1 - c), (r, c) -> (n + 1 - r, c), (r, c) -> (c, r), (r, c) -> (n + 1 - c, n + 1 - r)]
+    return [[idx(f(r, c)...) for (r, c) in pts] for f in maps]
+end
+transform(perm, s::State) = (typeof(s[1])(s[1][perm]), s[2], s[3])           # the rules are invariant: same game
+transform(perm, π::Vector{Float32}) = vcat(π[perm], π[end])                  # (the pass keeps its place)
+
+# One gradient step on a random minibatch (each example under a random symmetry)
 function learn!(L::HAlpha0L, g, rng)
     ids = rand(rng, 1:L.len, L.B)
-    X = features(g, L.s[ids]); Π = reduce(hcat, L.π[ids]); z = L.z[ids]
+    S = L.s[ids]; P = L.π[ids]
+    if L.sym
+        perms = symmetries(g.n); ps = [perms[rand(rng, 1:8)] for _ in ids]
+        S = [transform(p, s) for (p, s) in zip(ps, S)]; P = [transform(p, π) for (p, π) in zip(ps, P)]
+    end
+    X = features(g, S); Π = reduce(hcat, P); z = L.z[ids]
     loss, grads = Flux.withgradient(L.net) do m
         logits, v = m(X)
         Flux.logitcrossentropy(logits, Π) + Flux.mse(v, z)
