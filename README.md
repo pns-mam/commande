@@ -21,10 +21,9 @@
 ([Kepler](https://control-toolbox.org/Kepler.jl/dev))
 
 [TP 3 - MPC](tp3/tp3.md)
+([solution](tp3/tp3-sol.md))
 
-[TP 4 - Hexapawn](tp4/tp4.ipynb)
-
-[TP 5 - OpenAI gym: taxi!](tp5/q-taxi.ipynb)
+[TP 4 - Let’s go](tp4/tp4.md)
 
 # Organisation et intervenants
 
