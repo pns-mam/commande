@@ -38,7 +38,7 @@ yf = 7.
 θf = -π/2
 
 function drift(x, y) # current as a function of position
-    ε = 1e-2
+    ε = 1e-1
     w = [ 0.6, 0.4 ]
     δw = ε * [ y, -x ] / sqrt(1+x^2+y^2)
     w = w + δw
@@ -216,6 +216,6 @@ savefig(traj_plot, "tp3-sol-traj.png")
 display(traj_plot)
 ```
 
-![États et contrôle en fonction du temps (MPC)](tp3-sol-states.png)
+![Closed loop (MPC): position x, position y, angle θ and control u as functions of time t, from the initial state to the target, with the current measured at each re-optimisation. The control is piecewise constant, bang-bang overall (u = 1, then about 0, then u = -1), with a few short peaks at some re-optimisation times; θ rises to about π then decreases to -π/2, the target angle. The final time is about 13.0 and the final error is 0.04.](tp3-sol-states.png)
 
-![Trajectoire dans le plan (x, y) : MPC et boucle ouverte](tp3-sol-traj.png)
+![Trajectories in the (x, y) plane for the position-dependent current with ε = 0.1. Black solid curve: MPC (red dots: every 5th sample of the closed loop). Blue dashed curve: open loop, the control computed once for the current measured at the start and then applied unchanged, which drifts away from the target (final error about 0.90, against 0.04 for MPC). Green dots: start (0, 0) and target (4, 7).](tp3-sol-traj.png)

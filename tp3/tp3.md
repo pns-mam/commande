@@ -45,7 +45,7 @@ yf = 7.
 θf = -π/2
 
 function drift(x, y) # current as a function of position
-    ε = 1e-2
+    ε = 1e-1
     w = [ 0.6, 0.4 ]
     δw = ε * [ y, -x ] / sqrt(1+x^2+y^2)
     w = w + δw
