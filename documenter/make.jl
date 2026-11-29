@@ -22,8 +22,37 @@ const DISPLAY = r"^([ \t]*)\$\$(.*?)\$\$"ms
 
 const LOGO = r"https?://[^\s)\"']*/logo-pns\.png"
 
+# TP 4: the board snapshots (plain code blocks with "+---" grid lines) are shown as HTML so that the stones
+# get the colours of the terminal display: B in bold red, W in bold green. The Markdown source stays plain.
+function colour_boards(text)
+    lines = split(text, '\n')
+    out = String[]
+    i = 1
+    while i <= length(lines)
+        if strip(lines[i]) == "```"
+            j = i + 1
+            while j <= length(lines) && strip(lines[j]) != "```"
+                j += 1
+            end
+            if j <= length(lines) && any(l -> occursin("---+", l), lines[i+1:j-1])
+                rows = map(lines[i+1:j-1]) do l
+                    l = replace(l, "&" => "&amp;", "<" => "&lt;", ">" => "&gt;")
+                    replace(l, "B" => "<b style=\"color:#d62728\">B</b>", "W" => "<b style=\"color:#2ca02c\">W</b>")
+                end
+                push!(out, "```@raw html", string("<pre><code class=\"nohighlight hljs\">", join(rows, "\n"), "</code></pre>"), "```")
+                i = j + 1
+                continue
+            end
+        end
+        push!(out, lines[i])
+        i += 1
+    end
+    join(out, "\n")
+end
+
 function adapt(text, rel)
     up = join(fill("../", length(splitpath(rel)) - 1))
+    occursin("tp4", rel) && (text = colour_boards(text))
     text = replace(text, LOGO => string(up, "logo-pns.png"))
     # raw <img src=".." alt=".."> (not supported by Documenter) -> Markdown image
     text = replace(text, r"<img\s+[^>]*>" => function (tag)

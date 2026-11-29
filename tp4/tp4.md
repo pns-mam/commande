@@ -17,16 +17,16 @@
 
 *Une position sur un damier 5×5 (`B` : Noir, `W` : Blanc, `+` : intersection vide).*
 
-*Apprentissage par renforcement pour le jeu de go sur de petits damiers (n×n).*
+*Apprentissage par renforcement pour le jeu de go sur de petits damiers ($n\times n$).*
 
-On apprend à jouer au go sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs *Q* sur le damier 3×3 (exercice 1), un réseau de neurones pour *Q* sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
+On apprend à jouer au go sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs $Q$ sur le damier 3×3 (exercice 1), un réseau de neurones pour $Q$ sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
 
 ## Organisation
 
-Un cadre commun, `tp4/go.jl`, est fourni et complet (à lire, pas à modifier) : règles du go pour un damier n×n quelconque, boucle d'apprentissage, évaluation, mode texte pour jouer, courbes. Les trois agents sont dans le dossier `tp4/`, avec les lignes à compléter (repérées par le mot `TBC`, *to be completed*) :
+Un cadre commun, `tp4/go.jl`, est fourni et complet (à lire, pas à modifier) : règles du go pour un damier $n\times n$ quelconque, boucle d'apprentissage, évaluation, mode texte pour jouer, courbes. Les trois agents sont dans le dossier `tp4/`, avec les lignes à compléter (repérées par le mot `TBC`, *to be completed*) :
 
-- `qtable.jl` : table de valeurs *Q* (exercice 1) ;
-- `nnq.jl` : réseau de neurones pour *Q* (exercice 2) ;
+- `qtable.jl` : table de valeurs $Q$ (exercice 1) ;
+- `nnq.jl` : réseau de neurones pour $Q$ (exercice 2) ;
 - `halpha0l.jl` : politique, valeur et recherche arborescente (exercice 3, bonus) ;
 - l'environnement Julia est décrit par `tp4/Project.toml` (paquets `Plots` et `Flux`).
 
@@ -36,7 +36,7 @@ Première installation (quelques minutes, de l'ordre de 3 Go de paquets) :
 julia --project=tp4 -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Lancement d'un agent depuis la racine du dépôt, éventuellement avec la taille n du damier (défaut : 3 pour `qtable.jl`, 5 pour les autres) :
+Lancement d'un agent depuis la racine du dépôt, éventuellement avec la taille $n$ du damier (défaut : 3 pour `qtable.jl`, 5 pour les autres) :
 
 ```
 julia --project=tp4 tp4/nnq.jl 5
@@ -76,9 +76,9 @@ Le go est né en Chine il y a plus de 2 000 ans ; selon la légende, l'empereur
 - **ko** : 劫 (*kō* en japonais, *jié* en chinois), du sanskrit *kalpa*, un éon, une durée immense ; en go, la position qui permettrait de prendre et reprendre indéfiniment les mêmes pierres [11]. En chinois, 劫 signifie aussi « menacer, piller », et « catastrophe » ;
 - **komi** : 込み (*komi*), « inclus, ajouté » en japonais ; 贴目 (*tiēmù*) en chinois, 덤 (*deom*) en coréen : les points ajoutés au score de Blanc [2].
 
-## Les règles du go sur un damier n×n
+## Les règles du go sur un damier $n\times n$
 
-Le go se joue sur un damier (*goban*) de n×n intersections, par deux joueurs, Noir (`B`, *black*) et Blanc (`W`, *white*). Noir commence ; les joueurs jouent ensuite à tour de rôle, en posant une pierre de leur couleur sur une intersection vide, ou en passant. Dans les figures de ce sujet, comme dans le programme, les pierres sont posées sur les intersections de la grille : `+` est une intersection vide, les colonnes sont notées `a`, `b`, … et les lignes `1`, `2`, … (la ligne 1 en bas).
+Le go se joue sur un damier (*goban*) de $n\times n$ intersections, par deux joueurs, Noir (`B`, *black*) et Blanc (`W`, *white*). Noir commence ; les joueurs jouent ensuite à tour de rôle, en posant une pierre de leur couleur sur une intersection vide, ou en passant. Dans les figures de ce sujet, comme dans le programme, les pierres sont posées sur les intersections de la grille : `+` est une intersection vide, les colonnes sont notées `a`, `b`, … et les lignes `1`, `2`, … (la ligne 1 en bas).
 
 **Chaînes et libertés.** Deux pierres de même couleur sont connectées si elles occupent des intersections voisines (haut, bas, gauche, droite). Une *chaîne* est un ensemble maximal de pierres connectées. Ses *libertés* sont les intersections vides voisines d'une de ses pierres. Ci-dessous, la chaîne noire `b3`–`c3` a 5 libertés : `b2`, `c2`, `a3`, `d3` et `b4` (`c4` est occupée par une pierre blanche : ce n'est pas une liberté).
 
@@ -150,26 +150,26 @@ Le go se joue sur un damier (*goban*) de n×n intersections, par deux joueurs, N
 
 Le code des exercices joue au go avec les règles ci-dessus, aux simplifications suivantes près.
 
-1. **Pas de komi.** Le score est (aire de Noir) − (aire de Blanc). Il y a victoire de Noir si ce score est positif, de Blanc s'il est négatif, partie nulle s'il est nul. Sur de petits damiers, l'avantage du premier joueur est très grand (voir l'exercice 1 et la référence [3] pour n = 5).
-2. **Pas de règle de ko, mais un nombre maximal de coups** : la partie s'arrête au bout de T coups, avec T = 20 pour n = 3 et T = 50 pour n = 5. Le nombre de coups déjà joués fait partie de l'état, ce qui garde le jeu markovien et supprime les cycles.
-3. **Récompense** : +1 pour une victoire, −1 pour une défaite, 0 pour une partie nulle, reçue à la fin de la partie seulement ; 0 à tous les autres coups, et pas d'actualisation (γ = 1).
+1. **Pas de komi.** Le score est (aire de Noir) − (aire de Blanc). Il y a victoire de Noir si ce score est positif, de Blanc s'il est négatif, partie nulle s'il est nul. Sur de petits damiers, l'avantage du premier joueur est très grand (voir l'exercice 1 et la référence [3] pour $n = 5$).
+2. **Pas de règle de ko, mais un nombre maximal de coups** : la partie s'arrête au bout de $T$ coups, avec $T = 20$ pour $n = 3$ et $T = 50$ pour $n = 5$. Le nombre de coups déjà joués fait partie de l'état, ce qui garde le jeu markovien et supprime les cycles.
+3. **Récompense** : +1 pour une victoire, −1 pour une défaite, 0 pour une partie nulle, reçue à la fin de la partie seulement ; 0 à tous les autres coups, et pas d'actualisation ($\gamma = 1$).
 4. **État vu par le joueur qui doit jouer** : ses pierres valent +1, celles de l'adversaire −1. Un même objet (une table, un réseau) sert donc pour les deux couleurs. L'état est le triplet (damier, « le dernier coup était une passe », nombre de coups joués).
 5. **Adversaire aléatoire** : il joue uniformément parmi ses coups légaux, et ne passe que s'il n'a aucun autre coup.
 6. **Pas d'abandon.**
 
-## Q-learning, politique gloutonne et AlphaGo
+## Q-learning, politique gloutonne et AlphaZero
 
-La fonction Q(s, a) estime le résultat (+1, 0 ou −1) que l'on peut espérer en jouant le coup a dans l'état s, puis en jouant au mieux. Elle permet de calculer une politique : la *politique gloutonne* (*greedy policy*) associée à Q est celle qui, dans chaque état s, joue un coup légal de valeur maximale,
+La fonction $Q(s,a)$ estime le résultat (+1, 0 ou −1) que l'on peut espérer en jouant le coup $a$ dans l'état $s$, puis en jouant au mieux. Elle permet de calculer une politique : la *politique gloutonne* (*greedy policy*) associée à $Q$ est celle qui, dans chaque état $s$, joue un coup légal de valeur maximale,
 
 $$ \pi_Q(s) \in \operatorname{arg\,max}_{a\ \text{légal en}\ s} Q(s,a). $$
 
-Dans `qtable.jl`, les ex æquo sont départagés au hasard. C'est la politique que l'on évalue (contre un joueur aléatoire, contre le joueur parfait) et avec laquelle la machine joue. Pendant l'apprentissage, on utilise la politique *ε-gloutonne* : avec la probabilité ε, on joue un coup légal au hasard (exploration), sinon le coup glouton ; ε décroît au cours de l'apprentissage.
+Dans `qtable.jl`, les ex æquo sont départagés au hasard. C'est la politique que l'on évalue (contre un joueur aléatoire, contre le joueur parfait) et avec laquelle la machine joue. Pendant l'apprentissage, on utilise la politique *$\varepsilon$-gloutonne* : avec la probabilité $\varepsilon$, on joue un coup légal au hasard (exploration), sinon le coup glouton ; $\varepsilon$ décroît au cours de l'apprentissage.
 
-Le Q-learning [4] n'est pas utilisé tel quel par AlphaGo [6], ni par AlphaGo Zero et AlphaZero [7, 8], mais il appartient à la même famille de méthodes d'apprentissage par renforcement : une fonction Q permet de calculer une politique (la politique gloutonne ci-dessus), et l'on retrouve dans ces programmes le self-play et l'approximation par réseaux de neurones. L'exercice 2 reprend les idées du DQN [5] (réseau de neurones pour Q, tampon de rejeu, réseau cible). AlphaGo, lui, n'apprend pas de fonction Q : il combine un *réseau de politique* (appris d'abord sur des parties d'experts, puis amélioré par apprentissage par renforcement en jouant contre lui-même), un *réseau de valeur* qui évalue les positions, et une recherche arborescente de Monte-Carlo (MCTS) qui les utilise. AlphaGo Zero et AlphaZero apprennent uniquement par self-play, sans partie humaine, avec un seul réseau (politique et valeur) qui guide la recherche. Le mode `:self` de ce TP en est la version minimale : la même idée de self-play, mais sans recherche, avec une fonction Q à la place de la politique et de la valeur, et sur un damier minuscule.
+Le Q-learning [4] n'est pas utilisé tel quel par AlphaZero [8], ni par ses prédécesseurs AlphaGo [6] et AlphaGo Zero [7], mais il appartient à la même famille de méthodes d'apprentissage par renforcement : une fonction $Q$ permet de calculer une politique (la politique gloutonne ci-dessus), et l'on retrouve dans ces programmes le self-play et l'approximation par réseaux de neurones. L'exercice 2 reprend les idées du DQN [5] (réseau de neurones pour $Q$, tampon de rejeu, réseau cible). AlphaZero, lui, n'apprend pas de fonction $Q$ : un seul réseau à deux têtes, une *politique* (probabilités a priori des coups) et une *valeur* (résultat espéré de la partie), guide une recherche arborescente de Monte-Carlo (MCTS), et l'apprentissage se fait uniquement par self-play, sans partie humaine. (AlphaGo [6] avait deux réseaux, appris d'abord sur des parties d'experts, puis améliorés par renforcement ; AlphaGo Zero [7] est la version à un seul réseau, sans partie humaine, dont AlphaZero est la généralisation à d'autres jeux.) Le mode `:self` de ce TP en est la version minimale pour l'exercice 2 : la même idée de self-play, mais sans recherche, avec une fonction $Q$ à la place de la politique et de la valeur, et sur un damier minuscule. L'exercice 3 reprend le schéma d'AlphaZero.
 
 ## Exercice 1
 
-Damier 3×3, table de valeurs. Le fichier `tp4/qtable.jl` définit l'agent `QTable` : un dictionnaire dont les clés sont les couples (état, action), une action étant une intersection (numérotée de 1 à 9) ou le passe (10). Une valeur jamais mise à jour est nulle. Le cadre `go.jl` fournit aussi la *solution exacte* du jeu par recherche négamax : `Optimal(g)`, avec `V(O, g, s)` et `action_value(O, g, s, a)`.
+Damier 3×3, table de valeurs. Le fichier `tp4/qtable.jl` définit l'agent `QTable` : un dictionnaire dont les clés sont les couples (état, action), une action étant une intersection (numérotée de 1 à 9) ou le coup « passer » (10). Une valeur jamais mise à jour est nulle. Le cadre `go.jl` fournit aussi la *solution exacte* du jeu par recherche négamax : `Optimal(g)`, avec `V(O, g, s)` et `action_value(O, g, s, a)`.
 
 ### 1.1
 
@@ -177,7 +177,7 @@ Avec `g = Go(3)` et `O = Optimal(g)`, lancer `V(O, g, start(g))` et `[action_val
 
 ### 1.2
 
-Compléter les deux lignes marquées `TBC` de la fonction `observe!`, qui met à jour la table à partir d'une transition (s, a) → s2 : `r` est la récompense (0, sauf à la fin de la partie, où c'est le résultat pour le joueur qui vient de jouer), `done` indique que la partie est terminée, `sgn` vaut +1 en mode `:random` (l'état s2 est vu par l'agent) et −1 en mode `:self` (l'état s2 est vu par l'adversaire), `maxq(L, g, s2)` est le maximum de `Q(s2, ·)` sur les coups légaux de `s2`, et `L.α` est le pas d'apprentissage.
+Compléter les deux lignes marquées `TBC` de la fonction `observe!`, qui met à jour la table à partir d'une transition $(s,a) \to s_2$ : `r` est la récompense (0, sauf à la fin de la partie, où c'est le résultat pour le joueur qui vient de jouer), `done` indique que la partie est terminée, `sgn` vaut +1 en mode `:random` (l'état $s_2$ est vu par l'agent) et −1 en mode `:self` (l'état $s_2$ est vu par l'adversaire), `maxq(L, g, s2)` est le maximum de $Q(s_2,\cdot)$ sur les coups légaux de $s_2$, et `L.α` est le pas d'apprentissage.
 
 ```julia
 function observe!(L::QTable, g, s, a, r, done, s2, sgn)
@@ -224,13 +224,13 @@ Battre le joueur parfait. Avec quelle couleur est-ce possible ? Quels coups faut
 
 ## Exercice 2
 
-Damier 5×5, réseau de neurones. Sur 5×5, il y a environ 3^25 ≈ 8,5·10^11 configurations du damier : une table n'est plus envisageable. L'agent `NNQ` (`tp4/nnq.jl`) approche la fonction Q(s, ·) par un réseau de neurones (*Flux*) qui prend en entrée quatre plans 5×5 (pierres du joueur qui joue, pierres de l'adversaire, « le dernier coup était une passe », numéro du coup divisé par T) et donne en sortie 26 valeurs : une par intersection, plus une pour passer.
+Damier 5×5, réseau de neurones. Sur 5×5, il y a environ $3^{25} \approx 8{,}5\cdot 10^{11}$ configurations du damier : une table n'est plus envisageable. L'agent `NNQ` (`tp4/nnq.jl`) approche la fonction $Q(s,\cdot)$ par un réseau de neurones (*Flux*) qui prend en entrée quatre plans 5×5 (pierres du joueur qui joue, pierres de l'adversaire, « le dernier coup était une passe », numéro du coup divisé par $T$) et donne en sortie 26 valeurs : une par intersection, plus une pour passer.
 
 On utilise le Q-learning avec approximation de fonction (*deep Q-network*, DQN) :
 
-- les transitions (s, a, r, s′) sont stockées dans un tampon de rejeu (*replay buffer*), dans lequel on tire des lots au hasard ;
-- on entraîne le réseau Q<sub>θ</sub> par descente de gradient (Adam, perte de Huber) pour que Q<sub>θ</sub>(s, a) approche la cible de Q-learning y ;
-- la cible y est calculée avec un réseau figé Q<sub>θ⁻</sub> (le *réseau cible*), mis à jour progressivement : θ⁻ ← (1 − τ) θ⁻ + τ θ ;
+- les transitions $(s,a,r,s')$ sont stockées dans un tampon de rejeu (*replay buffer*), dans lequel on tire des lots au hasard ;
+- on entraîne le réseau $Q_\theta$ par descente de gradient (Adam, perte de Huber) pour que $Q_\theta(s,a)$ approche la cible de Q-learning $y$ ;
+- la cible $y$ est calculée avec un réseau figé $Q_{\theta^-}$ (le *réseau cible*), mis à jour progressivement : $\theta^- \leftarrow (1-\tau)\,\theta^- + \tau\,\theta$ ;
 - le taux d'apprentissage décroît au cours de l'apprentissage.
 
 ### 2.1
@@ -284,17 +284,17 @@ Jouer plusieurs parties contre chacun des deux agents, comme Noir et comme Blanc
 
 ## Exercice 3 (bonus)
 
-L'agent `HAlpha0L` (`tp4/halpha0l.jl`, « home-made AlphaZero light ») n'apprend pas de fonction Q. Un réseau à deux têtes f<sub>θ</sub>(s) = (p, v) donne une *politique* p(s, ·) (probabilités a priori des coups) et une *valeur* v(s) ∈ [−1, 1] (résultat espéré pour le joueur qui doit jouer). Une recherche arborescente de Monte-Carlo (MCTS) les utilise pour choisir chaque coup : depuis la position s, on fait `nsim` simulations. Une simulation descend dans l'arbre en choisissant, dans chaque nœud, le coup qui maximise le score PUCT
+L'agent `HAlpha0L` (`tp4/halpha0l.jl`, « home-made AlphaZero light ») n'apprend pas de fonction Q. Un réseau à deux têtes $f_\theta(s) = (p, v)$ donne une *politique* $p(s,\cdot)$ (probabilités a priori des coups) et une *valeur* $v(s) \in [-1, 1]$ (résultat espéré pour le joueur qui doit jouer). Une recherche arborescente de Monte-Carlo (MCTS) les utilise pour choisir chaque coup : depuis la position $s$, on fait `nsim` simulations. Une simulation descend dans l'arbre en choisissant, dans chaque nœud, le coup qui maximise le score PUCT
 
 $$ \frac{W(s,a)}{N(s,a)} + c \, p(s,a) \, \frac{\sqrt{\sum_b N(s,b)}}{1 + N(s,a)}, $$
 
-où N(s, a) est le nombre de passages par (s, a) et W(s, a) la somme des valeurs obtenues (le premier terme vaut 0 si N(s, a) = 0), jusqu'à une position nouvelle, évaluée par le réseau (pas de partie jouée au hasard) ; la valeur obtenue remonte le long du chemin. Le coup joué est tiré selon les nombres de visites N(s, ·).
+où $N(s,a)$ est le nombre de passages par $(s,a)$ et $W(s,a)$ la somme des valeurs obtenues (le premier terme vaut 0 si $N(s,a) = 0$), jusqu'à une position nouvelle, évaluée par le réseau (pas de partie jouée au hasard) ; la valeur obtenue remonte le long du chemin. Le coup joué est tiré selon les nombres de visites $N(s,\cdot)$.
 
-L'apprentissage imite la recherche et le résultat de la partie : à la fin de chaque partie, chaque position s rencontrée est stockée avec π(s, ·) = N(s, ·)/ΣN (nombres de visites à la racine) et z = résultat de la partie pour le joueur qui doit jouer dans s ; le réseau minimise l'entropie croisée entre p(s, ·) et π, plus (v(s) − z)², sur des lots tirés au hasard. Les deux modes sont les mêmes que pour les autres agents (`:self` : le réseau joue les deux couleurs, comme AlphaZero ; `:random` : l'agent joue Noir contre un adversaire aléatoire).
+L'apprentissage imite la recherche et le résultat de la partie : à la fin de chaque partie, chaque position $s$ rencontrée est stockée avec $\pi(s,\cdot) = N(s,\cdot)/\sum_b N(s,b)$ (nombres de visites à la racine) et $z$ = résultat de la partie pour le joueur qui doit jouer dans $s$ ; le réseau minimise l'entropie croisée entre $p(s,\cdot)$ et $\pi$, plus $(v(s) - z)^2$, sur des lots tirés au hasard. Les deux modes sont les mêmes que pour les autres agents (`:self` : le réseau joue les deux couleurs, comme AlphaZero ; `:random` : l'agent joue Noir contre un adversaire aléatoire).
 
 ### 3.1
 
-Compléter les trois lignes marquées `TBC` de `tp4/halpha0l.jl` : le choix du coup par le score PUCT dans `simulate!`, la valeur remontée (dans `simulate!`, qui renvoie la valeur de la position pour le joueur qui doit y jouer), et le signe de z dans `episode!` :
+Compléter les trois lignes marquées `TBC` de `tp4/halpha0l.jl` : le choix du coup par le score PUCT dans `simulate!`, la valeur remontée (dans `simulate!`, qui renvoie la valeur de la position pour le joueur qui doit y jouer), et le signe de $z$ dans `episode!` :
 
 ```julia
     a = node.A[1]            # TBC : le coup légal qui maximise le score PUCT (node.P, node.N, node.W, c, Ntot)
