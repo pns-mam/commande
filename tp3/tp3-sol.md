@@ -199,7 +199,9 @@ x_plot = plot(t, x, xlabel="t", ylabel="position x", legend=false, fmt=:png)
 y_plot = plot(t, y, xlabel="t", ylabel="position y", legend=false, fmt=:png)
 θ_plot = plot(t, θ, xlabel="t", ylabel="θ", legend=false, fmt=:png)
 u_plot = plot(t, u, xlabel="t", ylabel="control", legend=false, fmt=:png)
-display(plot(x_plot, y_plot, θ_plot, u_plot, layout = (2,2)))
+states_plot = plot(x_plot, y_plot, θ_plot, u_plot, layout = (2,2), size=(800,600))
+savefig(states_plot, "tp3-sol-states.png")
+display(states_plot)
 
 traj_plot = plot(x, y, color=:black, lw=3, label="MPC", xlabel="x", ylabel="y", legend=:topleft)
 plot!(traj_plot, sol0[1, :], sol0[2, :], color=:blue, lw=2, linestyle=:dash, label="open loop")
@@ -210,5 +212,10 @@ step = 5
 for i = 1:step:length(t)
     plot!([ x[i] ], [ y[i] ], seriestype = :scatter, color =:red, label=false) 
 end
+savefig(traj_plot, "tp3-sol-traj.png")
 display(traj_plot)
 ```
+
+![États et contrôle en fonction du temps (MPC)](tp3-sol-states.png)
+
+![Trajectoire dans le plan (x, y) : MPC et boucle ouverte](tp3-sol-traj.png)
