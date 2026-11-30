@@ -364,9 +364,10 @@ function play_interactive(g::Go, P::Player; human = :white, input::IO = stdin, i
             local a
             while true
                 print(io, "Your move (", join(name.(Ref(g), A), ", "), "): ")
+                eof(input) && return nothing            # end of input (Ctrl-D); waits for a line on a terminal
                 line = readline(input)
                 input === stdin || println(io, line)    # echo scripted input
-                (eof(input) && isempty(line) || strip(line) == "q") && return nothing
+                strip(line) == "q" && return nothing
                 a = parse_move(g, line)
                 a in A && break
                 println(io, "Illegal move, try again.")
