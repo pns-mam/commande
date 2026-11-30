@@ -7,7 +7,7 @@
 # or by the opponent (mode :self, sgn = −1): be careful about whose point of view each
 # Q-value is expressed in.
 #
-# STUDENT VERSION: the Q-learning update is left to complete (lines marked TBC).
+# STUDENT VERSION: the update of the table is left to complete (the line marked TBC).
 #
 # Run with:  julia --project=tp4 tp4/qtable.jl [n]       (n = 3 by default)
 #   (add -i before the script name to keep the session: variables g, results, players)
@@ -38,7 +38,7 @@ end
 
 # One Q-learning update from the transition (s, a) → s2.
 function observe!(L::QTable, g, s, a, r, done, s2, sgn)
-    y = q(L, s, a)                              # TBC: Q-learning target (r, done, sgn, maxq(L, g, s2))
+    y = r + (done ? 0.0 : sgn * maxq(L, g, s2))
     L.Q[(s, a)] = q(L, s, a)                    # TBC: move Q(s,a) towards y with the learning rate L.α
 end
 

@@ -173,16 +173,16 @@ Avec `g = Go(3)` et `O = Optimal(g)`, lancer `V(O, g, start(g))` et `[action_val
 
 ### 1.2
 
-Compléter les deux lignes marquées `TBC` de la fonction `observe!`, qui met à jour la table à partir d'une transition $(s,a) \to s_2$ : `r` est la récompense (0, sauf à la fin de la partie, où c'est le résultat pour le joueur qui vient de jouer), `done` indique que la partie est terminée, `sgn` vaut +1 en mode `:random` (l'état $s_2$ est vu par l'agent) et −1 en mode `:self` (l'état $s_2$ est vu par l'adversaire), `maxq(L, g, s2)` est le maximum de $Q(s_2,\cdot)$ sur les coups légaux de $s_2$, et `L.α` est le pas d'apprentissage.
+Compléter la ligne marquée `TBC` de la fonction `observe!`, qui met à jour la table à partir d'une transition $(s,a) \to s_2$ : `r` est la récompense (0, sauf à la fin de la partie, où c'est le résultat pour le joueur qui vient de jouer), `done` indique que la partie est terminée, `sgn` vaut +1 en mode `:random` (l'état $s_2$ est vu par l'agent) et −1 en mode `:self` (l'état $s_2$ est vu par l'adversaire), `maxq(L, g, s2)` est le maximum de $Q(s_2,\cdot)$ sur les coups légaux de $s_2$, et `L.α` est le pas d'apprentissage. La cible de Q-learning `y` est fournie ; il reste à rapprocher $Q(s,a)$ de `y` avec le pas `L.α`.
 
 ```julia
 function observe!(L::QTable, g, s, a, r, done, s2, sgn)
-    y = q(L, s, a)                  # TBC : cible de Q-learning (r, done, sgn, maxq(L, g, s2))
+    y = r + (done ? 0.0 : sgn * maxq(L, g, s2))
     L.Q[(s, a)] = q(L, s, a)        # TBC : rapprocher Q(s,a) de y, avec le pas L.α
 end
 ```
 
-Justifier en particulier le rôle de `sgn`, et l'absence de terme dans la cible quand la partie est terminée.
+Justifier la cible `y`, en particulier le rôle de `sgn` et l'absence de terme quand la partie est terminée.
 
 ### 1.3
 
