@@ -14,7 +14,7 @@
 # decays geometrically from lr to lr_end over the training (stabilises the learning, above
 # all in self-play).
 #
-# STUDENT VERSION: the network and the learning step are left to complete (lines marked TBC).
+# STUDENT VERSION: the Q-learning target is left to complete (the line marked TBC).
 #
 # Run with:  julia --project=tp4 tp4/nnq.jl [n]        (n = 5 by default)
 #   (add -i before the script name to keep the session: variables g, results, players)
@@ -28,7 +28,7 @@ using Flux
 
 # (A convolutional network is the natural choice for Go, but on a CPU it is about 10 times
 # slower than a small fully connected one at this board size.)
-make_model(g::Go) = Chain(Flux.flatten, Dense(4g.n^2 => npass(g)))     # TBC: add hidden layers
+make_model(g::Go) = Chain(Flux.flatten, Dense(4g.n^2 => 128, relu), Dense(128 => 128, relu), Dense(128 => npass(g)))
 
 mutable struct NNQ{S} <: Learner
     model::Any; target::Any; opt::Any
@@ -66,7 +66,7 @@ function learn!(L::NNQ, g, rng)
     qmax = vec(maximum(L.target(X2) .- 1f9 .* (1 .- M2); dims = 1))   # max over the legal moves of s2
     y = r                                       # TBC: Q-learning target (d, sgn, qmax)
     loss, grads = Flux.withgradient(L.model) do m
-        qsa = vec(sum(m(X); dims = 1))              # TBC: Q_θ(s,a) for the action played only (use A)
+        qsa = vec(sum(m(X) .* A; dims = 1))
         Flux.Losses.huber_loss(qsa, y)
     end
     Flux.update!(L.opt, L.model, grads[1])

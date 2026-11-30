@@ -231,23 +231,19 @@ On utilise le Q-learning avec approximation de fonction (*deep Q-network*, DQN)�
 
 ### 2.1
 
-Compléter les trois lignes marquées `TBC` de `tp4/nnq.jl` :
+Le réseau est fourni : deux couches cachées de 128 neurones (`relu`), une couche de sortie linéaire à `npass(g)` $= n^2+1$ valeurs. Compléter la ligne marquée `TBC` de `tp4/nnq.jl`, la cible de Q-learning, dans le pas de gradient (fonction `learn!`) sur un lot de $B$ transitions tirées au hasard :
 
 ```julia
-# réseau : 4n² entrées (4 plans n×n aplatis), npass(g) = n²+1 sorties
-make_model(g::Go) = Chain(Flux.flatten, Dense(4g.n^2 => npass(g)))   # TBC : ajouter des couches cachées
-
-# un pas de gradient sur un lot de B transitions tirées au hasard (dans learn!)
     d = Float32.(L.done[ids]); r = L.r[ids]; sgn = L.sgn[ids]
     qmax = vec(maximum(L.target(X2) .- 1f9 .* (1 .- M2); dims = 1))   # max sur les coups légaux de s′
     y = r                                       # TBC : cible de Q-learning (d, sgn, qmax)
     loss, grads = Flux.withgradient(L.model) do m
-        qsa = vec(sum(m(X); dims = 1))          # TBC : Q_θ(s, a) pour l'action jouée seulement (utiliser A)
+        qsa = vec(sum(m(X) .* A; dims = 1))     # Q_θ(s, a) pour l'action jouée seulement
         Flux.Losses.huber_loss(qsa, y)
     end
 ```
 
-Quelques indications : `d` vaut 1 si la partie est terminée après la transition, `sgn` vaut +1 en mode `:random` et −1 en mode `:self`, `A` est la matrice des actions jouées en codage « one-hot » (une colonne par transition). Une couche dense s'écrit `Dense(m => k, relu)`. Justifier le terme `1f9 .* (1 .- M2)`.
+Quelques indications : `d` vaut 1 si la partie est terminée après la transition, `sgn` vaut +1 en mode `:random` et −1 en mode `:self`, `A` est la matrice des actions jouées en codage « one-hot » (une colonne par transition), de sorte que `qsa` ne garde que $Q_\theta(s,a)$ pour l'action jouée. Justifier le terme `1f9 .* (1 .- M2)`.
 
 ### 2.2
 
