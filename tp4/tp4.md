@@ -19,7 +19,7 @@
 
 *Apprentissage par renforcement pour le jeu de go sur de petits damiers ($n\times n$).*
 
-On apprend à jouer au go (du japonais *igo*, 囲碁, lui-même issu du chinois 围棋, *wéiqí*, « jeu de plateau d'encerclement » ; en coréen, *baduk*, 바둑 [10]) sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs $Q$ sur le damier 3×3 (exercice 1), un réseau de neurones pour $Q$ sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`).
+On apprend à jouer au go (du japonais *igo*, 囲碁, lui-même issu du chinois 围棋, *wéiqí*, « jeu de plateau d'encerclement » ; en coréen, *baduk*, 바둑 [10]) sur de petits damiers, avec trois types d'agents qui s'utilisent de la même façon : une table de valeurs $Q$ sur le damier 3×3 (exercice 1), un réseau de neurones pour $Q$ sur le damier 5×5 (exercice 2), puis une version légère d'AlphaZero, avec recherche arborescente (exercice 3, bonus). Dans tous les cas, on compare deux façons d'apprendre : contre un adversaire aléatoire (`:random`), ou en jouant contre soi-même (`:self`). En mars 2016, à Séoul, le programme AlphaGo de DeepMind a battu l'un des meilleurs joueurs du monde, Lee Sedol, par 4 parties à 1 [12].
 
 ## Organisation
 
@@ -323,4 +323,5 @@ Comparer `HAlpha0L` et `NNQ` sur 5×5 en duel, avec `duel(g, policy(H, g; ε = 0
 9. Histoire du go : [History of Go (Wikipédia)](https://en.wikipedia.org/wiki/History_of_Go).
 10. Noms du jeu : [Weiqi (Wikipédia)](https://en.wikipedia.org/wiki/Weiqi), section « Names of the game ».
 11. Ko : [劫 (Jisho)](https://jisho.org/word/%E5%8A%AB) (sens japonais : kalpa et ko) ; [劫 (Wiktionnaire anglais)](https://en.wiktionary.org/wiki/%E5%8A%AB) (sens chinois).
+12. Match AlphaGo – Lee Sedol (Séoul, 9–15 mars 2016, victoire d'AlphaGo 4 à 1) : [AlphaGo's ultimate challenge (Google DeepMind)](https://blog.google/technology/ai/alphagos-ultimate-challenge/).
 
