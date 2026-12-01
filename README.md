@@ -24,6 +24,7 @@
 ([solution](tp3/tp3-sol.md))
 
 [TP 4 - Let’s go](tp4/tp4.md)
+([solution](tp4/tp4-sol.md))
 
 # Organisation et intervenants
 
