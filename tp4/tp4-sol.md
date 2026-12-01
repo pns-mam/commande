@@ -1,6 +1,6 @@
 ![PNS](http://caillau.perso.math.cnrs.fr/logo-pns.png)
 ## MAM5-INUM - Commande optimale
-# **TP 4 - Let’s go (solution)**
+# **TP 4 - Let’s go**
 
 ```
     a   b   c   d   e
