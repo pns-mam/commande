@@ -382,6 +382,12 @@ Lancer l'apprentissage, d'abord sur 3×3 (`julia --project=tp4 tp4/halpha0l.jl 3
 
 **Réponse.** Sur 3×3, 1 000 parties par mode (environ 10 à 20 secondes) suffisent à gagner environ 100 % des parties contre l'aléatoire comme Noir et 99 % comme Blanc. L'agent appris par self-play est parfait : il gagne 1000 parties sur 1000 comme Noir contre le joueur parfait (`perfect` est vrai) ; celui appris contre l'aléatoire ne l'est pas (696 victoires sur 1000 comme Noir contre le joueur parfait, `perfect` faux). Sur 5×5, 2 000 parties par mode (environ 65 secondes) donnent 92 à 98 % de victoires contre l'aléatoire (mesures sur 50 parties par couleur, donc bruitées). À comparer : la table 3×3 demande 1 000 000 d'épisodes (environ 13 secondes, car chaque épisode est très bon marché), et `NNQ` sur 5×5 demande 30 000 épisodes (environ 4 minutes). L'agent apprend avec bien moins de parties parce que la recherche produit, pour chaque position, une cible bien meilleure qu'un coup joué au hasard avec ε ; le coût est dans chaque coup (nsim évaluations du réseau).
 
+Courbes obtenues, 3×3 (1 000 parties par mode) puis 5×5 (2 000 parties par mode) :
+
+![Apprentissage 3×3, HAlpha0L](halpha0l-3.png)
+
+![Apprentissage 5×5, HAlpha0L](halpha0l-5.png)
+
 ### 3.3
 
 Comparer `HAlpha0L` et `NNQ` sur 5×5 en duel, avec `duel(g, policy(H, g; ε = 0.1), policy(A, g; ε = 0.1), 300, rng, true)` (puis comme Blanc). Quel est l'effet du nombre de simulations de jeu `H.nplay` (essayer 40 et 200), sans réentraîner ? Même question avec `HAlpha0L(g; sym = false)` : à chaque tirage d'un lot, `sym = true` applique à chaque exemple une des 8 symétries du damier : l'identité, les rotations d'angle $\pi/2$ et $3\pi/2$, la symétrie centrale (rotation d'angle $\pi$) et les 4 symétries axiales (par rapport aux deux médianes et aux deux diagonales). Ces 8 transformations forment le groupe diédral $D_4$ du carré, d'ordre 8, engendré par une rotation d'angle $\pi/2$ et une symétrie axiale. Elles conservent les règles du go : la position transformée a la même valeur, et la politique se transforme par la même permutation des intersections. Cela multiplie les données d'apprentissage. Quelles sont les limites de la comparaison « victoires contre l'aléatoire » ?
