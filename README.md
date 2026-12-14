@@ -3,7 +3,7 @@
 # Commande optimale
 # 2026-27
 
-<img src="nav.gif" alt="Navigation" width="400">
+<img src="mpc.gif" alt="Commande prédictive (MPC) d’un navire dans un courant" width="400">
 
 [Discussion](https://github.com/pns-mam/commande/discussions/1)
 
